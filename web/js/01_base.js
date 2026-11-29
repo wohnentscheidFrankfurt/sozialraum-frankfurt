@@ -624,9 +624,11 @@ APP.parseMapLink = function (text) {
   const area = !("area" in values) ? null : shown(values.area) ? values.area : APP.areaFor(values.area, wanted, level);
   if (area && shown(area)) out.area = area;
   if (layer) out.indicator = layer;
+  // an empty list switches every overlay off; a list of only unknown names (a removed overlay) changes nothing
   if ("overlays" in values) {
-    const names = values.overlays.split(",");
-    out.overlays = Object.keys(APP.overlays).filter((n) => names.includes(n));
+    const names = values.overlays.split(",").filter(Boolean);
+    const known = Object.keys(APP.overlays).filter((n) => names.includes(n));
+    if (known.length || !names.length) out.overlays = known;
   }
   return out;
 };

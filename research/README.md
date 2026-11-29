@@ -133,6 +133,10 @@ Traps to know:
   - `2026-10-15-grid-feasibility.md` and `2026-10-15-simplification-review.md` (formula G), with
     `scripts/formula_g.py`, `scripts/grid_feasibility.py` and their results
   - `2026-10-24-owner-associations-tenancy-and-heating.md`; a copy lies outside the repo
+- The use case `building_gaps` left the map on 30 Nov 2026 (commit `c2370e9`). Its files named in
+  `2026-11-15-building-gaps.md` lie in the parent of that commit (`git show c2370e9^:<path>`):
+  `reference/building_gaps_reference.csv`, `reference/building_gaps_examples.csv`, `scripts/building_gaps_sheet.py`
+  and the copies of the examples in `sources/other/building_gaps_examples/`.
 - Older findings use the old folder names. Mapping:
   - `quellen/` is now `sources/`.
   - `auswertungen/` is now `analyses/` (`auswertungen/ergebnisse/` is `analyses/results/`).

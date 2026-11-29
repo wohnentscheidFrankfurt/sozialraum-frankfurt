@@ -235,13 +235,14 @@ test.describe("map links", () => {
     test("parseMapLink keeps known values and drops the rest", async ({ mapPage: page, check }) => {
       const r = await page.evaluate(() => Object.fromEntries([
         "level=quarter", "level=district", "level=Bezirke", "level=constructor", "layer=constructor", "zoom=5", "zoom=15.5", "zoom=", "zoom=abc", "center=50.1,8.6", "center=50.1",
-        "overlays=", "overlays=flat_roofs,nope,social_preservation", "layer=ELEC_LIST", "area=%E0%A4%A", "area=Gallus&foo=1", "area=213",
+        "overlays=", "overlays=flat_roofs,nope,social_preservation", "overlays=nope", "overlays=building_gaps", "layer=GAP_AREA", "layer=ELEC_LIST", "area=%E0%A4%A", "area=Gallus&foo=1", "area=213",
         "level=district&area=213&layer=SOC_MIN_INCOME", "level=district&area=10&layer=OWN_PUBLIC", "level=district&area=Altstadt&layer=OWN_PUBLIC", "",
       ].map((t) => [t, APP.parseMapLink(t)])));
       const want = {
         "level=quarter": { level: "quarter" }, "level=district": { level: "district" }, "level=Bezirke": {}, "level=constructor": {}, "layer=constructor": {}, "zoom=5": { zoom: 10 },
         "zoom=15.5": { zoom: 15.5 }, "zoom=": {}, "zoom=abc": {}, "center=50.1,8.6": { center: [50.1, 8.6] }, "center=50.1": {},
         "overlays=": { overlays: [] }, "overlays=flat_roofs,nope,social_preservation": { overlays: ["social_preservation", "flat_roofs"] },
+        "overlays=nope": {}, "overlays=building_gaps": {}, "layer=GAP_AREA": {},
         "layer=ELEC_LIST": {}, "area=%E0%A4%A": {}, "area=Gallus&foo=1": { area: "Gallus" }, "area=213": {},
         "level=district&area=213&layer=SOC_MIN_INCOME": { level: "district", area: "213", indicator: "SOC_MIN_INCOME" },
         "level=district&area=10&layer=OWN_PUBLIC": { level: "district", area: "Altstadt", indicator: "OWN_PUBLIC" },

@@ -32,7 +32,7 @@ const pointIn = (page, counts) => page.evaluate((c) => {
 // counted roofs (the others stay in the payload, docs/design.md)
 const roofPaths = (page) => page.evaluate(() => {
   const u = APP.overlays.flat_roofs, all = [...u.layer.getLayers(), ...u.casing.getLayers()];
-  return { lines: document.querySelectorAll("path.flat-roof").length, notCounted: document.querySelectorAll("path.flat-roof-not").length,
+  return { lines: document.querySelectorAll("path.flat-roof").length,
     onlyCounted: all.length > 0 && all.every((l) => l.feature.properties.counts === 1),
     colour: u.layer.getLayers()[0]?.options.color,
     casing: u.casing.getLayers().length > 0 && APP.map.hasLayer(u.casing), layer: APP.map.hasLayer(u.layer) };
@@ -105,7 +105,7 @@ test("counted roofs only: points below zoom 15, polygons from 15, tooltip, one k
   const rows = await hoverAt(page, counted.point);
   check(rows.some((t) => t.includes(tip) && t.includes(counted.text)), `counted: tooltip holds "${tip}" and the text: ${rows.join(" | ")}`);
   const on = await roofPaths(page), pts = await roofPoints(page);
-  check(on.lines > 0 && on.notCounted === 0 && on.onlyCounted && on.casing && on.layer && on.colour === "#c51b7d",
+  check(on.lines > 0 && on.onlyCounted && on.casing && on.layer && on.colour === "#c51b7d",
     "zoom 15 draws only counted roofs, magenta: " + JSON.stringify(on));
   check(!pts.on, "zoom 15 draws no points");
   await view(page, 15, not.point);

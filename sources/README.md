@@ -525,7 +525,8 @@ Produktbeschreibung_3D-Gebäudemodelle.pdf: product description of the HVBG (Sta
 ALKIS, Liegenschaftskataster Hessen (HVBG, Geodaten online https://gds.hessen.de), Bestandsdatenausgabe Grundriss (NAS
 XML), Kreisfreie Stadt Frankfurt am Main, with the height models DOM1 and DGM1 and the CIR orthophoto DOP20 (WMS) of the
 same office. Geobasisdaten without restriction. A source note marks changes: „HVBG, eigene Auswertung“. The build reads
-neither file. They stay for the finding `research/2026-11-15-building-gaps.md`. URLs and dates in `sources/fetched.csv`.
+neither file, and no step writes them since the building gaps left the map (30.11.2026). They stay frozen for the
+finding `research/2026-11-15-building-gaps.md`. URLs and dates in `sources/fetched.csv`.
 
 - alkis_meta.csv: rows `key,value` with `portion_date` (4.11.2026), the counts `parcels`, `buildings`, `landuse` of
   the delivery, and the thresholds the cover file was measured with (`cover_high_m`, `cover_ndvi_green`).
