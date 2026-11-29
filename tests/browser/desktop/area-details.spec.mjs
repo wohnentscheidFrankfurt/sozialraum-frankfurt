@@ -108,10 +108,10 @@ test("names: none and below the minimum zoom", async ({ mapPage: page, check }) 
   await page.evaluate(() => { for (const n of Object.keys(APP.overlays)) APP.setOverlay(n, false); });
   const none = await line(page);
   check(none && none.names === "" && none.want === "", "details: with none on, no names " + JSON.stringify(none));
-  await page.evaluate(() => { APP.map.setZoom(12, { animate: false }); APP.setOverlay("flat_roofs", true); });
-  const low = await line(page), roofs = await shortName(page, "flat_roofs");
-  const zoom = await page.evaluate(() => APP.map.getZoom());
-  check(zoom < 15 && low && low.names === roofs, `details: an overlay on below its minimum zoom is named (${roofs}, zoom ${zoom}) ` + JSON.stringify(low));
+  await page.evaluate(() => { APP.map.setZoom(12, { animate: false }); APP.setOverlay("grid", true); });
+  const low = await line(page), grid = await shortName(page, "grid");
+  const [zoom, min] = await page.evaluate(() => [APP.map.getZoom(), APP.overlays.grid.minZoom]);
+  check(zoom < min && low && low.names === grid, `details: an overlay on below its minimum zoom is named (${grid}, zoom ${zoom}) ` + JSON.stringify(low));
 });
 
 test("the open state survives redraws", async ({ mapPage: page, check }) => {

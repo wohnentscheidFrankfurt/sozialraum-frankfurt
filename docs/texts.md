@@ -246,8 +246,9 @@ The code and the tests are the truth. Where a rule is pinned by a test, the test
 - The city value reads „Ganz Frankfurt: <value>“.
 - A layer for one level only ends its row with „(nur Stadtteile)“ or „(nur Bezirke)“.
 - A silent layer switch shows one sentence: „Private Unternehmen gibt es nur je Stadtteil.“
-- Below the minimum zoom of an overlay, the key shows its note: grid „Für die 100-m-Felder näher heranzoomen.“,
-  flat roofs „Für die Flachdächer näher heranzoomen.“ (texts `ui.overlays` in `pipeline/map/html/texts.de.yaml`).
+- Below the minimum zoom of an overlay, the key shows its note: grid „Für die 100-m-Felder näher heranzoomen.“
+  (texts `ui.overlays` in `pipeline/map/html/texts.de.yaml`). The flat roofs need no note: below zoom 15 they are
+  points.
 - The candidates legend is „Kriterien erfüllt“ and has no note.
 
 ### Map: tooltip

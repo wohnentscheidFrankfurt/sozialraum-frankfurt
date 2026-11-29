@@ -297,12 +297,19 @@ The layout depends only on the window (`web/map.css`).
 - The low flat roofs are dark brown (`#5a3210`). A counted roof has a heavy outline on a white casing and a brown
   cross-hatch. A roof that does not count has a thin outline on a white casing and no fill. No flat fill and no dashes
   (dashes mean „im Verfahren“). The key has one row for each look.
+- Below zoom 15 each roof is one point on the roof (`APP.pointOn`): the centre of its bounds, or the middle of the
+  widest inner stretch where the centre lies outside (an L shape, a courtyard). Why: a roof is about 33 m in the median,
+  a pixel at zoom 11 about 49 m, so an outline would vanish. A counted roof is a filled brown point (radius 3.5 px,
+  white ring), a roof that does not count a white point with a brown ring (radius 2.5 px), drawn below. The points lie
+  on canvas in their own pane (`roof-points`, below the SVG outlines). The pane lets the pointer through. The key keeps
+  its two rows with point swatches. The tooltip names a roof only from zoom 15.
 - Building gaps are magenta (`#c51b7d`, the ramp end of the layer `GAP_AREA`). One look for every drawn parcel, counted
   or to check on site: a 2.5 px outline on a white casing, no fill. The key has one row „Baulücke“. The tooltip says
   „Muss vor Ort geprüft werden.“ for a site gap and never „Zählt nicht“. ΔE (CIEDE2000) to the nearest colour:
   20.9 (`#6a3d9a`), then 24.6 to 27 for the owner reds and violets. No minimum zoom: the drawn gaps are few.
-- Each overlay may set a minimum zoom (`minZoom`, `zoomNote` in `APP.overlays`): grid 14, flat roofs 15. Below it the
-  overlay is not drawn and the key shows its note. The roofs are 4,000 polygons: they must not exist at low zoom.
+- Each overlay may set a minimum zoom (`minZoom`, `zoomNote` in `APP.overlays`): the grid 14. Below it the overlay is
+  not drawn and the key shows its note. An overlay may instead draw points below a zoom (`points`, `pointsBelow`):
+  the flat roofs below 15. Why: 4,000 roofs as SVG polygons with casing make moving slow, 4,000 canvas points do not.
 - Overlays catch no pointer (`interactive: false`), so a click reaches the area below. Milieuschutz lies on top
   (`APP.FRONT` in `web/js/04_overlays.js`).
 - The legend key has one row per visible overlay; its swatch looks like the line on the map. An overlay without

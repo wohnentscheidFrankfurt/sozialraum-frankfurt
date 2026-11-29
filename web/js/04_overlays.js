@@ -43,8 +43,52 @@ APP.inRing = function (ring, lng, lat) {
   }
   return inside;
 };
+// Inside one polygon given as rings: the point lies in an odd number of them (holes).
+APP.inRings = (rings, lng, lat) => rings.reduce((n, r) => n + APP.inRing(r, lng, lat), 0) % 2 === 1;
+// A point on a polygon or multipolygon layer: the centre of its bounds if it lies inside, else the middle of the widest
+// inner stretch on the line through the middle of a part. Why: an L- or U-shaped roof or a courtyard has its centre outside.
+APP.pointOn = function (layer) {
+  const c = layer.getBounds().getCenter(), g = layer.feature.geometry;
+  const polygons = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+  if (polygons.some((rings) => APP.inRings(rings, c.lng, c.lat))) return c;
+  let best = null;
+  for (const rings of polygons) {
+    const ys = rings[0].map((p) => p[1]), lat = (Math.min(...ys) + Math.max(...ys)) / 2, xs = [];
+    for (const r of rings) {
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+        const [xi, yi] = r[i], [xj, yj] = r[j];
+        if ((yi > lat) !== (yj > lat)) xs.push(xi + ((lat - yi) * (xj - xi)) / (yj - yi));
+      }
+    }
+    xs.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < xs.length; k += 2) {
+      if (!best || xs[k + 1] - xs[k] > best.width) best = { width: xs[k + 1] - xs[k], lat, lng: (xs[k] + xs[k + 1]) / 2 };
+    }
+  }
+  return best ? L.latLng(best.lat, best.lng) : c;
+};
 
 APP.roofs = APP.roofLayers();
+// Below zoom 15 each roof is one point on the roof (APP.pointOn): a roof is about 33 m, a pixel at zoom 11 about 49 m,
+// so its outline would vanish. 4,000 points on canvas stay smooth. The pane lies below the outlines and lets the pointer
+// through, so a click reaches the area. Counted roofs are filled and drawn last (on top), the others are hollow.
+APP.ROOF_POINTS_BELOW = 15;
+APP.map.createPane("roof-points").style.zIndex = 440;
+APP.map.getPane("roof-points").style.pointerEvents = "none";
+APP.roofPointStyle = (counts) => (counts
+  ? { radius: 3.5, color: "#ffffff", weight: 1, opacity: 1, fillColor: APP.ROOF, fillOpacity: 1 }
+  : { radius: 2.5, color: APP.ROOF, weight: 1.5, opacity: 1, fillColor: "#ffffff", fillOpacity: 1 });
+APP.roofPoints = function () {
+  const renderer = L.canvas({ pane: "roof-points" }), group = L.featureGroup(), roofs = APP.roofs.layer.getLayers();
+  for (const counts of [0, 1]) {
+    for (const l of roofs.filter((r) => (r.feature.properties.counts === 1 ? 1 : 0) === counts)) {
+      const point = L.circleMarker(APP.pointOn(l), { renderer, interactive: false, ...APP.roofPointStyle(counts) });
+      point.feature = l.feature;
+      group.addLayer(point);
+    }
+  }
+  return group;
+};
 // Building gaps: one look for every drawn parcel (counted and to check on site): a magenta outline on a white casing, no fill.
 APP.gaps = { layer: APP.outline(APP.data.building_gaps, { color: APP.GAP, weight: 2.5, opacity: 1, fill: false, className: "building-gap" }),
   casing: APP.casing(APP.data.building_gaps, 2.5) };
@@ -88,7 +132,7 @@ APP.overlays = {
   land_value: { on: false, layer: L.geoJSON(APP.data.land_value, {
     interactive: false, style: { color: "#7f7f7f", weight: 0.6, fillOpacity: 0 },
   }), tip: (p) => APP.t("overlays.land_value_tip", { tip: APP.overlayInfo.land_value.tip, value: APP.format(p.land_value, 0), use: APP.escape(p.use) }) },
-  flat_roofs: { on: false, layer: APP.roofs.layer, casing: APP.roofs.casing, minZoom: 15, zoomNote: APP.t("overlays.zoom_flat_roofs"),
+  flat_roofs: { on: false, layer: APP.roofs.layer, casing: APP.roofs.casing, points: APP.roofPoints(), pointsBelow: APP.ROOF_POINTS_BELOW,
     tip: (p) => APP.overlayInfo.flat_roofs.tip + " " + APP.escape(p.text) },
   building_gaps: { on: false, layer: APP.gaps.layer, casing: APP.gaps.casing,
     tip: (p) => APP.overlayInfo.building_gaps.tip + " " + APP.escape(p.text) },
@@ -99,7 +143,8 @@ for (const [name, u] of Object.entries(APP.overlays)) u.title = APP.overlayInfo[
 for (const [name, u] of Object.entries(APP.overlays)) {
   u.empty = name === "grid" ? APP.data.grid_cells.rows.length === 0 : APP.data[name].features.length === 0;
 }
-// minZoom: an overlay is drawn and keyed only from that zoom (the grid and the roofs are too dense below it).
+// minZoom: an overlay is drawn and keyed only from that zoom (the grid is too dense below it).
+// points, pointsBelow: below that zoom the overlay draws its points instead of its outlines (the flat roofs).
 
 // Swatches of the key: the same look as the lines on the map, on a 16 x 12 px box (.key-swatch).
 APP.SWATCHES = {
@@ -112,14 +157,20 @@ APP.SWATCHES = {
   flat_roofs: `border:2px solid ${APP.ROOF};background:repeating-linear-gradient(45deg,${APP.ROOF} 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,${APP.ROOF} 0 1px,transparent 1px 3px)`,
   building_gaps: `border:2px solid ${APP.GAP}`,
   flat_roofs_not_counted: `border:1px solid ${APP.ROOF}`,
+  // the points below zoom 15: the same radii as on the map, centred in the box
+  flat_roofs_point: `background:radial-gradient(circle,${APP.ROOF} 0 3px,#ffffff 3px 4px,transparent 4px)`,
+  flat_roofs_not_counted_point: `background:radial-gradient(circle,#ffffff 0 1.75px,${APP.ROOF} 1.75px 3.25px,transparent 3.25px)`,
 };
 APP.overlayKey = function () {
-  const swatch = (css) => `<span class="key-swatch" style="${css}"></span>`;
+  const swatch = (css, dot) => `<span class="key-swatch${dot ? " key-dot" : ""}" style="${css}"></span>`;
   return Object.entries(APP.overlays).filter(([, u]) => u.on && !u.empty).map(([name]) => {
     const u = APP.overlays[name];
     if (u.minZoom && APP.map.getZoom() < u.minZoom) return `<div class="key-row note">${APP.escape(u.zoomNote)}</div>`;
-    if (name === "flat_roofs") return [["flat_roofs", "key"], ["flat_roofs_not_counted", "key_not_counted"]].map(([sw, k]) =>
-      `<div class="key-row">${swatch(APP.SWATCHES[sw])}${APP.escape(APP.overlayInfo.flat_roofs[k])}</div>`).join("");
+    if (name === "flat_roofs") {
+      const dot = APP.map.getZoom() < u.pointsBelow, end = dot ? "_point" : "";
+      return [["flat_roofs", "key"], ["flat_roofs_not_counted", "key_not_counted"]].map(([sw, k]) =>
+        `<div class="key-row">${swatch(APP.SWATCHES[sw + end], dot)}${APP.escape(APP.overlayInfo.flat_roofs[k])}</div>`).join("");
+    }
     if (name !== "grid") return `<div class="key-row">${swatch(APP.SWATCHES[name])}${APP.escape(APP.overlayInfo[name].key)}</div>`;
     return `<div class="key-row">` + APP.data.grid_groups.map((g) => `<span class="key-group">${swatch(`background:${APP.ownershipById[g].color}`)}` +
       `${APP.escape(APP.ownershipById[g].title)}</span>`).join(" ") + `</div>`;
@@ -131,12 +182,15 @@ APP.overlayKey = function () {
 APP.FRONT = ["land_value", "grid", "flat_roofs", "building_gaps", "townscape", "townscape_pending", "pending_plans", "social_preservation", "social_preservation_pending"];
 
 APP.updateOverlays = function () {
-  for (const [name, u] of Object.entries(APP.overlays)) {
-    const visible = u.on && APP.map.getZoom() >= (u.minZoom || 0);
-    for (const layer of [u.casing, u.layer].filter(Boolean)) {
-      if (visible && !APP.map.hasLayer(layer)) layer.addTo(APP.map);
-      if (!visible && APP.map.hasLayer(layer)) APP.map.removeLayer(layer);
-    }
+  const zoom = APP.map.getZoom();
+  const show = (layer, visible) => {
+    if (visible && !APP.map.hasLayer(layer)) layer.addTo(APP.map);
+    if (!visible && APP.map.hasLayer(layer)) APP.map.removeLayer(layer);
+  };
+  for (const u of Object.values(APP.overlays)) {
+    const visible = u.on && zoom >= (u.minZoom || 0), low = Boolean(u.points) && zoom < u.pointsBelow;
+    for (const layer of [u.casing, u.layer].filter(Boolean)) show(layer, visible && !low);
+    if (u.points) show(u.points, visible && low);
   }
   for (const name of APP.FRONT) {
     const u = APP.overlays[name];
