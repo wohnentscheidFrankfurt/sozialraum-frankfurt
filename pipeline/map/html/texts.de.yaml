@@ -195,7 +195,6 @@ ui:
     townscape_tip: "{tip} {title}, {since} {date}. {@ui.no_social_preservation}"
     unknown_date: "unbekannt"
     land_value_tip: "{tip} {value} €/m² ({use})"
-    zoom_flat_roofs: "Für die Flachdächer näher heranzoomen."
     zoom_grid: "Für die 100-m-Felder näher heranzoomen."
     # docs/data-rules.md, Level: only the group is estimated, the counts are counted
     grid_largest: "Die meisten Wohnungen gehören {group} (geschätzt)."

@@ -12,7 +12,7 @@ from pipeline.shared.core.areas import per_area
 from pipeline.shared.core.city_values import city_values_frame
 from pipeline.shared.core.stats import STORED_DECIMALS
 from pipeline.shared.core.texts import LANGUAGES
-from pipeline.engine.datasets import (ASSEMBLY_CHECKS, BUILDING_GAPS_CALC_EXAMPLES, CELLS_2022, CITY_VALUES,
+from pipeline.engine.datasets import (ASSEMBLY_CHECKS, CELLS_2022, CITY_VALUES,
                                       CONSTRUCTION_YEAR_CALC_EXAMPLES,
                                       ELECTION_LISTS, FLAT_ROOFS_CALC_EXAMPLES, HOUSING_CALC_EXAMPLES,
                                       INDICATORS_DISTRICTS,
@@ -32,7 +32,7 @@ AREA_TABLES = {"district": ending("_by_district"), "quarter": ending("_by_quarte
 CITY_FILES = ending("_city")
 EXAMPLE_FILES = (OWNERSHIP_CALC_EXAMPLES, HOUSING_CALC_EXAMPLES, CONSTRUCTION_YEAR_CALC_EXAMPLES,
                  SOCIAL_HOUSING_CALC_EXAMPLES, SURVEY_CALC_EXAMPLES,
-                 FLAT_ROOFS_CALC_EXAMPLES, BUILDING_GAPS_CALC_EXAMPLES)
+                 FLAT_ROOFS_CALC_EXAMPLES)
 
 
 def run(ctx: Context) -> None:

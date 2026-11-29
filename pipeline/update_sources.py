@@ -1,7 +1,8 @@
 """By hand, never a step: downloads the raw sources into cache/ and writes what the build reads into sources/: the
 Frankfurt extracts of the Zensus grids, unchanged copies of the election files, of the planAS WFS layers and of the
-BORIS pages, the BORIS values of 2026 per zone, the two LoD2 extracts of the 3D building model, the ALKIS extracts and the cover classes of the building gap
-candidates, the long CSV of the tables of the Zensus database and the Regionaldatenbank (sources/README.md), and sources/fetched.csv (file, URL, date of the download).
+BORIS pages, the BORIS values of 2026 per zone, the two LoD2 extracts of the 3D building model, the long CSV of the
+tables of the Zensus database and the Regionaldatenbank (sources/README.md), and sources/fetched.csv (file, URL, date
+of the download).
 
   .venv/bin/python -I -m pipeline.update_sources            # download what is missing, write every extract
   .venv/bin/python -I -m pipeline.update_sources --refresh  # download everything again
@@ -26,8 +27,6 @@ from pipeline.engine.download import download, download_boris, download_boris_va
 from pipeline.shared.readers.citygml import extract_package
 from pipeline.shared.readers.gml import parse_features
 from pipeline.shared.readers.jsonstat import long_csv, long_rows
-from pipeline.shared.readers.nas import extract_package as extract_alkis
-from pipeline.use_cases.building_gaps.sources import COVER_THRESHOLDS, candidates_for_cover, measure_cover
 from pipeline.shared.zensus.sources import (FEATURES_2011_ALL, GRID_FILES, GRID_KM_COLUMNS, extract_grid_2011,
                                             extract_grid_2022, extract_grid_km_2022)
 
@@ -94,60 +93,6 @@ def update_lod2(refresh: bool) -> list[dict]:
         + fetched_rows({name: url}, {name: config.LOD2_GEMARKUNGEN_CSV}, config.LOD2_PACKAGE.parent, config.SOURCES)
 
 
-def package_url(api: str, listing: Path, refresh: bool) -> str:
-    """Asks the download center for the file of a folder and returns its URL. The answer lists the file under
-    `downloads` (type "File": the ZIP with the XML or the tiles at its root). ALKIS and DGM1 also list a package
-    "Alle Dateien …" under `packages`: a ZIP that holds the file's ZIP. It is not taken."""
-    download(api, listing, refresh)
-    result = json.loads(listing.read_text(encoding="utf-8"))["searchresult"]
-    files = [d for d in result.get("downloads") or [] if d.get("downloadType") == "File"]
-    if len(files) != 1:
-        raise ValueError(f"{listing}: {len(files)} files of type File, expected 1")
-    return config.LOD2_HOST + urllib.parse.quote(files[0]["downloadLink"]["uri"])
-
-
-def _gzip_csv(frame: pd.DataFrame, target: Path) -> None:
-    target.write_bytes(gzip.compress(frame.to_csv(index=False, lineterminator="\n").encode("utf-8"), mtime=0))
-
-
-def update_alkis(refresh: bool) -> list[dict]:
-    """Downloads the packages of ALKIS (NAS), DOM1 and DGM1 into cache/ and writes into sources/hessen/alkis/ the
-    three ALKIS extracts, their meta file and the cover classes of the geometry candidates of building gaps (height
-    model and orthophoto enter only that file). The same input gives the same bytes. Returns the rows of
-    sources/fetched.csv."""
-    alkis_url = package_url(config.ALKIS_API, config.ALKIS_LISTING, refresh)
-    dom_url = package_url(config.DOM_API, config.DOM_LISTING, refresh)
-    dgm_url = package_url(config.DGM_API, config.DGM_LISTING, refresh)
-    loaded = download(alkis_url, config.ALKIS_PACKAGE, refresh)
-    download(dom_url, config.DOM_PACKAGE, refresh)
-    download(dgm_url, config.DGM_PACKAGE, refresh)
-    extract = extract_alkis(config.ALKIS_PACKAGE)
-    config.ALKIS_DIR.mkdir(parents=True, exist_ok=True)
-    _gzip_csv(extract.parcels, config.ALKIS_PARCELS_CSV)
-    _gzip_csv(extract.buildings, config.ALKIS_BUILDINGS_CSV)
-    _gzip_csv(extract.landuse, config.ALKIS_LANDUSE_CSV)
-    meta = {"portion_date": extract.portion_date, "parcels": len(extract.parcels),
-            "buildings": len(extract.buildings), "landuse": len(extract.landuse), **COVER_THRESHOLDS}
-    pd.DataFrame({"key": list(meta), "value": list(meta.values())}).to_csv(config.ALKIS_META_CSV, index=False,
-                                                                           lineterminator="\n")
-    gaps = candidates_for_cover(config.ALKIS_PARCELS_CSV, config.ALKIS_BUILDINGS_CSV, config.ALKIS_LANDUSE_CSV)
-    cover = measure_cover(gaps, config.DOM_PACKAGE, config.DGM_PACKAGE, config.DOP_WMS, config.DOP_CACHE, refresh)
-    cover.to_csv(config.BUILDING_GAPS_COVER_CSV, index=False, lineterminator="\n")
-    print(f"{'loaded' if loaded else 'cached'} ALKIS {extract.portion_date}: {len(extract.parcels)} parcels, "
-          f"{len(extract.buildings)} buildings, {len(extract.landuse)} land use areas, {len(cover)} candidates "
-          f"-> {config.ALKIS_DIR.relative_to(config.SOURCES)}")
-    name = config.ALKIS_PACKAGE.name
-    package = config.ALKIS_PACKAGE.parent
-    rows = []
-    for target in (config.ALKIS_PARCELS_CSV, config.ALKIS_BUILDINGS_CSV, config.ALKIS_LANDUSE_CSV,
-                   config.ALKIS_META_CSV):
-        rows += fetched_rows({name: alkis_url}, {name: target}, package, config.SOURCES)
-    # the cover file comes from the three packages and the orthophoto service; its date is the date of this run
-    rows.append({"file": config.BUILDING_GAPS_COVER_CSV.relative_to(config.SOURCES).as_posix(),
-                 "url": f"{dom_url} {dgm_url} {config.DOP_WMS}", "fetched": dt.date.today().isoformat()})
-    return rows
-
-
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--refresh", action="store_true", help="download everything again")
@@ -196,7 +141,7 @@ def main(argv: list[str] | None = None) -> None:
               "fetched": boris_date} for p in pages]
     rows += fetched_rows({cached.name: config.BORIS_VALUES_URL}, {cached.name: config.BORIS_VALUES_CSV},
                          cached.parent, config.SOURCES)
-    new = rows + tables + update_lod2(args.refresh) + update_alkis(args.refresh)
+    new = rows + tables + update_lod2(args.refresh)
     merge_fetched(old, new).to_csv(config.FETCHED_CSV, index=False)
 
 

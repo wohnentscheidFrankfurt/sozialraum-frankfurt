@@ -7,7 +7,6 @@ from dataclasses import asdict, fields, replace
 from pipeline.shared.core.colours import ramp
 from pipeline.shared.core.numbers import format_number
 from pipeline.shared.core.texts import LANGUAGES, package_texts
-from pipeline.use_cases.building_gaps import catalog as building_gaps_catalog
 from pipeline.use_cases.construction_year import catalog as construction_year_catalog
 from pipeline.use_cases.coops import catalog as coops_catalog
 from pipeline.shared.core.indicator import Indicator, Source, fill
@@ -45,7 +44,6 @@ def _entries(lang: str) -> list[Indicator]:
         *land_catalog.INDICATORS[lang],
         *protection_catalog.INDICATORS[lang],
         *flat_roofs_catalog.INDICATORS[lang],
-        *building_gaps_catalog.INDICATORS[lang],
     ]
 
 
@@ -61,7 +59,7 @@ LAYER_ORDER = ("OWN_PUBLIC", "OWN_COOP", "OWN_COMPANY", "OWN_PERSON", "OWN_STATE
                "SH_SHARE", "SH_COUNT", "HOU_VACANT_MARKET", "HOU_VACANT_MARKET_DWELLINGS", "HOU_VACANT_ALL",
                "HOU_VACANT_ALL_DWELLINGS",
                "HOU_PRE1919", "HOU_PRE1919_DWELLINGS", "HOU_1949_1978", "HOU_1949_1978_DWELLINGS",
-               "LAND_VALUE", "ROOF_FLAT", "GAP_AREA", "PROT_SOCIAL", "LAND_PENDING_PLAN")
+               "LAND_VALUE", "ROOF_FLAT", "PROT_SOCIAL", "LAND_PENDING_PLAN")
 _BY_ID = {lang: {k.id: k for k in entries} for lang, entries in _ENTRIES.items()}
 CATALOG: dict[str, list[Indicator]] = {lang: [_BY_ID[lang][i] for i in LAYER_ORDER] for lang in LANGUAGES}
 
@@ -74,7 +72,7 @@ def _source_order(lang: str) -> tuple[Source, ...]:
             *social_housing_catalog.SOURCES[lang], *new_construction_catalog.SOURCES[lang],
             *rent_burden_catalog.SOURCES[lang], *survey_catalog.SOURCES[lang], *election_catalog.SOURCES[lang],
             *protection_catalog.SOURCES[lang], *land_catalog.SOURCES[lang], *flat_roofs_catalog.SOURCES[lang],
-            *building_gaps_catalog.SOURCES[lang], Source(**T[lang].tree("basemap")))
+            Source(**T[lang].tree("basemap")))
 
 
 SOURCE_ORDER: dict[str, tuple[Source, ...]] = {lang: _source_order(lang) for lang in LANGUAGES}
@@ -139,7 +137,7 @@ def map_catalog_payload(catalog: list[Indicator]) -> list[dict]:
 def map_overlays(numbers: dict[str, str], lang: str) -> dict[str, dict]:
     """Result protocol for the ⓘ of every overlay with its texts finished (docs/texts.md, ⓘ protocol)."""
     raw = {**protection_catalog.OVERLAYS[lang], **land_catalog.OVERLAYS[lang], **flat_roofs_catalog.OVERLAYS[lang],
-           **building_gaps_catalog.OVERLAYS[lang], "grid": GRID_OVERLAY[lang]}
+           "grid": GRID_OVERLAY[lang]}
     return {name: {f: fill(t, numbers) for f, t in v.items()} for name, v in raw.items()}
 
 

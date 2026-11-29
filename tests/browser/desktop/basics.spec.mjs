@@ -24,16 +24,6 @@ test("number format and escape", async ({ mapPage: page, check }) => {
   check(await page.evaluate(() => APP.escape('<a href="x">&')) === "&lt;a href=&quot;x&quot;&gt;&amp;", "escape");
 });
 
-test("footer: a source with a page links it in a new tab", async ({ mapPage: page, check }) => {
-  // docs/design.md, Layouts: a source with a url links its title; the link opens a new tab
-  const got = await page.evaluate(() => ({
-    linked: APP.data.sources.filter((q) => q.url).map((q) => [q.title, q.url]),
-    links: [...document.querySelectorAll("#footer a")].map((a) => [a.textContent, a.getAttribute("href"), a.target, a.rel]) }));
-  check(got.linked.length > 0 && got.linked.some(([, url]) => url === "https://gemeinwohlbau.de/idee"), "the Gemeinwohlbau has its page");
-  check(JSON.stringify(got.links) === JSON.stringify(got.linked.map(([title, url]) => [title, url, "_blank", "noopener"])),
-    "footer: one link per source with a page: " + JSON.stringify(got.links));
-});
-
 test("header: title and heading", async ({ mapPage: page, check }) => {
   check(await page.title() === "Sozialraum Frankfurt", "title in the browser tab");
   check(await page.evaluate(() => document.querySelector("#header h1").textContent) === "Sozialraum Frankfurt", "heading");

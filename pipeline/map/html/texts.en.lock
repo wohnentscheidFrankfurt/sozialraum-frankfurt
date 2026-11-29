@@ -132,7 +132,6 @@ ui.overlays.grid_largest e6747ef611
 ui.overlays.land_value_tip 7ca8ce4e84
 ui.overlays.townscape_tip 5becb27102
 ui.overlays.unknown_date a4967ca039
-ui.overlays.zoom_flat_roofs 4437e85e27
 ui.overlays.zoom_grid 61f0f48e50
 ui.panel.close ccf9da7b3f
 ui.panel.open dd5e857e5d

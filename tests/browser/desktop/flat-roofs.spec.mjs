@@ -1,5 +1,5 @@
-// Overlay of the low flat roofs (docs/design.md, Overlays): row and ⓘ, minimum zoom 15, tooltip rows, the two key
-// rows, and the layer ROOF_FLAT in "Stadt".
+// Overlay of the low flat roofs (docs/design.md, Overlays): row and ⓘ, points below zoom 15 and polygons from 15,
+// tooltip rows, the two key rows, and the layer ROOF_FLAT in "Stadt".
 import { test } from "../fixtures.mjs";
 import { hoverAt } from "../helpers/layers.mjs";
 
@@ -28,12 +28,26 @@ const pointIn = (page, counts) => page.evaluate((c) => {
   }
   return null;
 }, counts);
-// roof paths in the DOM: the SVG pane of the overlays holds them, found by their class
-const roofPaths = (page) => page.evaluate(() => ({
-  lines: document.querySelectorAll("path.flat-roof, path.flat-roof-not").length,
-  casing: [...APP.overlays.flat_roofs.casing.getLayers()].length && APP.map.hasLayer(APP.overlays.flat_roofs.casing),
-  layer: APP.map.hasLayer(APP.overlays.flat_roofs.layer),
-}));
+// roof paths in the DOM: the SVG pane of the overlays holds them, found by their class; casing and layer hold only
+// counted roofs (the others stay in the payload, docs/design.md)
+const roofPaths = (page) => page.evaluate(() => {
+  const u = APP.overlays.flat_roofs, all = [...u.layer.getLayers(), ...u.casing.getLayers()];
+  return { lines: document.querySelectorAll("path.flat-roof").length,
+    onlyCounted: all.length > 0 && all.every((l) => l.feature.properties.counts === 1),
+    colour: u.layer.getLayers()[0]?.options.color,
+    casing: u.casing.getLayers().length > 0 && APP.map.hasLayer(u.casing), layer: APP.map.hasLayer(u.layer) };
+});
+// roof points: one per counted roof, on the roof; their look; the key rows and whether they show dots
+const roofPoints = (page) => page.evaluate(() => {
+  const u = APP.overlays.flat_roofs, pts = u.points.getLayers(), feats = APP.data.flat_roofs.features;
+  const o = pts[0]?.options || {};
+  return { on: APP.map.hasLayer(u.points), count: pts.length, counted: feats.filter((f) => f.properties.counts === 1).length,
+    notCountedInPayload: feats.filter((f) => f.properties.counts !== 1).length,
+    onlyCounted: pts.every((l) => l.feature.properties.counts === 1),
+    look: { radius: o.radius, weight: o.weight, fill: o.fillColor, ring: o.color },
+    outside: pts.filter((l) => { const c = l.getLatLng(); return !APP.inPolygon(l.feature.geometry, c.lng, c.lat); }).length,
+    keys: [...document.querySelectorAll(".legend-overlays .key-row")].map((r) => ({ text: r.textContent.trim(), dot: Boolean(r.querySelector(".key-swatch.key-dot")), note: r.classList.contains("note") })) };
+});
 
 test("every roof is a Polygon or MultiPolygon (the tooltip reads only those)", async ({ mapPage: page, check }) => {
   const types = await page.evaluate(() => [...new Set(APP.data.flat_roofs.features.map((f) => f.geometry.type))].sort());
@@ -55,39 +69,59 @@ test("row, ⓘ, off at start", async ({ mapPage: page, check }) => {
   check(row && row.open && /Quelle/.test(row.text) && /Stand/.test(row.text) && /Regel/.test(row.text), "ⓘ holds Quelle, Stand, Regel: " + row?.text);
 });
 
-test("minimum zoom 15, tooltip, two key rows", async ({ mapPage: page, check }) => {
-  await page.evaluate(() => APP.setIndicator("OWN_PUBLIC"));
-  const note = await page.evaluate(() => APP.overlays.flat_roofs.zoomNote);
-  check(note, "the overlay has a zoom note");
+test("counted roofs only: points below zoom 15, polygons from 15, tooltip, one key row", async ({ mapPage: page, check }) => {
+  // only the roofs on: the key then holds only their row
+  await page.evaluate(() => { APP.setIndicator("OWN_PUBLIC"); for (const n of Object.keys(APP.overlays)) APP.setOverlay(n, false); });
+  const want = await page.evaluate(() => [APP.data.overlays.flat_roofs.key]);
+  check(await page.evaluate(() => !APP.overlays.flat_roofs.minZoom && !APP.overlays.flat_roofs.zoomNote), "the roofs have no minimum zoom and no zoom note");
   await setOn(page, true);
-  await view(page, 14);
-  const low = await roofPaths(page);
-  check(low.lines === 0 && !low.layer && !low.casing, "zoom 14: no roof path, no layer: " + JSON.stringify(low));
-  const key14 = await page.evaluate(() => document.querySelector(".legend-overlays").textContent);
-  check(key14.includes(note), "zoom 14: key asks to zoom: " + key14);
+  for (const z of [11, 14]) {
+    await view(page, z);
+    const pts = await roofPoints(page), poly = await roofPaths(page);
+    check(pts.on && pts.count === pts.counted && pts.onlyCounted && pts.notCountedInPayload > 0,
+      `zoom ${z}: one point per counted roof, the others stay in the payload: ` + JSON.stringify({ ...pts, keys: undefined }));
+    check(JSON.stringify(pts.look) === JSON.stringify({ radius: 2, weight: 0.75, fill: "#c51b7d", ring: "#ffffff" }), `zoom ${z}: magenta point, radius 2: ` + JSON.stringify(pts.look));
+    check(pts.outside === 0, `zoom ${z}: every point lies on its roof: ${pts.outside} outside`);
+    check(poly.lines === 0 && !poly.layer && !poly.casing, `zoom ${z}: no roof polygon: ` + JSON.stringify(poly));
+    check(JSON.stringify(pts.keys.map((k) => k.text)) === JSON.stringify(want) && pts.keys.every((k) => k.dot && !k.note),
+      `zoom ${z}: one key row with a dot, no zoom note: ` + JSON.stringify(pts.keys));
+  }
 
   const counted = await pointIn(page, 1), not = await pointIn(page, 0);
   check(counted && not, "test points found");
+  // the point pane lets the mouse through: the topmost element at a roof point is not in the pane roof-points
+  await view(page, 14, counted.point);
+  const through = await page.evaluate(([la, ln]) => {
+    const pane = APP.map.getPane("roof-points"), p = APP.map.latLngToContainerPoint([la, ln]), r = APP.map.getContainer().getBoundingClientRect();
+    const el = document.elementFromPoint(r.left + p.x, r.top + p.y);
+    return { pane: Boolean(pane), inPane: pane ? pane.contains(el) : null, events: pane && getComputedStyle(pane).pointerEvents };
+  }, counted.point);
+  check(through.pane && !through.inPane && through.events === "none", "zoom 14: the point pane catches no pointer: " + JSON.stringify(through));
   const tip = await page.evaluate(() => APP.data.overlays.flat_roofs.tip);
-  for (const [kind, p] of [["counted", counted], ["not counted", not]]) {
-    await view(page, 15, p.point);
-    const rows = await hoverAt(page, p.point);
-    check(rows.some((t) => t.includes(tip) && t.includes(p.text)), `${kind}: tooltip holds "${tip}" and the text: ${rows.join(" | ")}`);
-    if (kind === "not counted") check(p.text.includes("Zählt nicht:"), "not counted text contains Zählt nicht: " + p.text);
-    const on = await roofPaths(page);
-    check(on.lines > 0 && on.casing && on.layer, `${kind}: zoom 15 draws roofs: ` + JSON.stringify(on));
-  }
+  const low = await hoverAt(page, counted.point);
+  check(!low.some((t) => t.includes(tip)), "zoom 14: no roof row in the tooltip: " + low.join(" | "));
+
+  await view(page, 15, counted.point);
+  const rows = await hoverAt(page, counted.point);
+  check(rows.some((t) => t.includes(tip) && t.includes(counted.text)), `counted: tooltip holds "${tip}" and the text: ${rows.join(" | ")}`);
+  const on = await roofPaths(page), pts = await roofPoints(page);
+  check(on.lines > 0 && on.onlyCounted && on.casing && on.layer && on.colour === "#c51b7d",
+    "zoom 15 draws only counted roofs, magenta: " + JSON.stringify(on));
+  check(!pts.on, "zoom 15 draws no points");
+  await view(page, 15, not.point);
+  const notRows = await hoverAt(page, not.point);
+  check(!notRows.some((t) => t.includes(tip)), "not counted: no roof row in the tooltip: " + notRows.join(" | "));
   const keys = await page.evaluate(() => ({ rows: [...document.querySelectorAll(".legend-overlays .key-row")].map((r) => r.textContent.trim()),
-    swatches: document.querySelectorAll(".legend-overlays .key-row .key-swatch").length,
-    keys: [APP.data.overlays.flat_roofs.key, APP.data.overlays.flat_roofs.key_not_counted] }));
-  check(keys.keys.every((k) => k && keys.rows.includes(k)) && keys.swatches >= 2, "two key rows with the payload keys: " + keys.rows.join(" | "));
-  check(!keys.rows.some((r) => r === note), "no zoom note at 15");
+    swatches: document.querySelectorAll(".legend-overlays .key-row .key-swatch:not(.key-dot)").length,
+    dots: document.querySelectorAll(".legend-overlays .key-dot").length }));
+  check(JSON.stringify(keys.rows) === JSON.stringify(want) && keys.swatches === 1 && keys.dots === 0, "zoom 15: one key row with the area swatch: " + JSON.stringify(keys));
 
   await view(page, 14, counted.point);
-  const back = await roofPaths(page);
-  check(back.lines === 0 && !back.layer && !back.casing, "back at 14: paths and casing leave: " + JSON.stringify(back));
-  const rows = await hoverAt(page, counted.point);
-  check(!rows.some((t) => t.includes(tip)), "back at 14: no roof row in the tooltip: " + rows.join(" | "));
+  const back = await roofPaths(page), backPts = await roofPoints(page);
+  check(back.lines === 0 && !back.layer && !back.casing && backPts.on, "back at 14: polygons leave, points return: " + JSON.stringify(back));
+  await setOn(page, false);
+  const off = await roofPoints(page);
+  check(!off.on && off.keys.length === 0, "off: no points, no key row: " + JSON.stringify(off));
 });
 
 test("layer ROOF_FLAT: legend note, city value, sum", async ({ mapPage: page, check }) => {

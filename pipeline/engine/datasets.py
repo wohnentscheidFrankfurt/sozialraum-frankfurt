@@ -115,12 +115,6 @@ FLAT_ROOFS_CITY = Dataset("flat_roofs_city", kind="json")
 FLAT_ROOFS_OVERLAYS = Dataset("flat_roofs_overlays", kind="json")
 FLAT_ROOFS_CALC_EXAMPLES = Dataset("flat_roofs_calc_examples", kind="json")  # the funnel as a written sum
 FLAT_ROOFS_CHECKS = Dataset("flat_roofs_checks", kind="json")
-BUILDING_GAPS_BY_DISTRICT = Dataset("building_gaps_by_district", keys=("id",))
-BUILDING_GAPS_BY_QUARTER = Dataset("building_gaps_by_quarter", keys=("id",))
-BUILDING_GAPS_CITY = Dataset("building_gaps_city", kind="json")
-BUILDING_GAPS_OVERLAYS = Dataset("building_gaps_overlays", kind="json")
-BUILDING_GAPS_CALC_EXAMPLES = Dataset("building_gaps_calc_examples", kind="json")  # the funnel as a written sum
-BUILDING_GAPS_CHECKS = Dataset("building_gaps_checks", kind="json")
 # every check result of the steps (`_checks`); the step `checks` reads them in this order
 CHECK_RESULTS = ending("_checks")
 CANDIDATES_REFERENCE = Dataset("candidates_reference", keys=("area",))

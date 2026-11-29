@@ -31,8 +31,8 @@ Sources:
   (Bürgeramt, Statistik und Wahlen), `sources/frankfurt/parlis/` (reports and answers of the Magistrat),
   `sources/frankfurt/geodata/` (WFS of the city), `sources/frankfurt/offices/` (other offices, Wahlamt, Amtsblatt),
   `sources/hessen/statistics/` (HSL), `sources/hessen/boris/`, `sources/hessen/lod2/` and `sources/hessen/alkis/`
-  (HVBG), `sources/regionalstatistik/`, `sources/arbeitsagentur/` (Bundesagentur für Arbeit), `sources/companies/`
-  (companies and press), `sources/other/`.
+  (HVBG; `alkis/` only for a finding), `sources/regionalstatistik/`, `sources/arbeitsagentur/` (Bundesagentur für
+  Arbeit), `sources/companies/` (companies and press), `sources/other/`.
 - File names stay as the publisher gave them. Our extracts lie next to their original. `sources/README.md` says how
   each was made.
 - `tests/test_doc_paths.py` and `tests/test_sources_folder.py` enforce the folder rules. Folder names are lower-case
@@ -45,11 +45,9 @@ Sources:
   copies of the votemanager election files and the planAS WFS layers, the BORIS pages, `values_2026.csv` (the
   BORIS values of 1.1.2026 per zone, from the WMS), the two extracts of the LoD2 building model (`update_lod2`: it
   asks the REST API of the HVBG for the package, downloads it into `cache/lod2/` and reads it with
-  `shared/readers/citygml.py`; the gzip header holds no time, so a rerun gives the same bytes), the three ALKIS
-  extracts and the cover classes of the building gap candidates (`update_alkis`: packages of ALKIS, DOM1 and DGM1 in
-  `cache/alkis/`, `cache/dom/`, `cache/dgm/`, orthophotos in `cache/dop/`; output in `sources/hessen/alkis/`)
-  and the long CSV of the tables `ZENSUS_TABLES` and `REGIONAL_TABLES` (Zensus database and Regionaldatenbank;
-  structure and answer of each table in `cache/tables/`).
+  `shared/readers/citygml.py`; the gzip header holds no time, so a rerun gives the same bytes) and the long CSV of
+  the tables `ZENSUS_TABLES` and `REGIONAL_TABLES` (Zensus database and Regionaldatenbank; structure and answer of
+  each table in `cache/tables/`).
 - It writes file, URL and download date to `sources/fetched.csv`. The oldest date of the planAS files is the „Abruf“
   of the map (`fetch_day` in `pipeline/engine/download.py`).
 - frankfurt.de blocks automatic requests. Its files are downloaded by hand.
@@ -68,7 +66,6 @@ Sources:
 | `ownership_history`, `new_construction` | use cases | the data of the views Trend and Neubau (`*_view`) |
 | `monitoring` … `construction_year` | use cases | area tables, city values, overlays, worked examples; `rent_burden` (after `survey`) the data of the view Miete (`rent_burden_view`) |
 | `flat_roofs` | use case | `flat_roofs_by_district`, `flat_roofs_by_quarter`, `flat_roofs_city`, `flat_roofs_overlays`, `flat_roofs_calc_examples`, `flat_roofs_checks` (no other step needed) |
-| `building_gaps` | use case | `building_gaps_by_district`, `building_gaps_by_quarter`, `building_gaps_city`, `building_gaps_overlays`, `building_gaps_calc_examples`, `building_gaps_checks` (no other step needed) |
 | `assembly` | `map/assembly` | `indicators_districts`, `indicators_quarters`, `city_values`, `map_catalog` |
 | `candidates` | use case | `candidates_reference` for `tests/browser/desktop/candidates.spec.mjs` |
 | `checks` | `map/checks` | `check_report` |
@@ -114,9 +111,7 @@ The folder of a module shows its tier. `tests/test_architecture.py` enforces thi
 - `update_sources.py` imports only `config`, `engine/download.py`,
   `shared/zensus/sources.py`, `shared/readers/gml.py` (the inner point of each BORIS zone),
   `shared/readers/jsonstat.py` (the long CSV of each database table) and `shared/readers/citygml.py` (the parts of
-  each LoD2 building), `shared/readers/nas.py` (the ALKIS extracts) and `use_cases/building_gaps/sources.py`.
-  The last one is the only import of a use case. Why: `update_alkis` measures the cover classes of the geometry
-  candidates (height model and orthophoto) once, because those inputs (several GB) do not go into `sources/`.
+  each LoD2 building). It imports no use case.
 - Two imports cross the tier table: `engine/steps.py` imports `Check` from `shared/core/checks.py`, and
   `engine/datasets.py` imports the loader `texts` from `shared/core`. `TIER_EXCEPTIONS` in `tests/test_architecture.py`
   names them with their reasons.
@@ -149,7 +144,7 @@ The folder of a module shows its tier. `tests/test_architecture.py` enforces thi
 
 One package per chapter of the map: `ownership_cells`, `public_housing`, `coops`, `ownership_shares`,
 `ownership_history`, `new_construction`, `monitoring`, `survey`, `rent_burden`, `social_housing`, `housing`,
-`construction_year`, `land`, `flat_roofs`, `building_gaps`, `protection`, `election`, `candidates`.
+`construction_year`, `land`, `flat_roofs`, `protection`, `election`, `candidates`.
 
 ```
 pipeline/use_cases/<use case>/
@@ -232,7 +227,6 @@ flowchart LR
         PLAN(["planAS<br/>B-Pläne im Verfahren"])
         BORIS(["BORIS Hessen"])
         LOD(["3D-Gebäudemodell<br/>LoD2 Hessen"])
-        ALKIS(["ALKIS Hessen, DOM1,<br/>DGM1, DOP20"])
         COMP(["Texts of companies<br/>and owners"])
         DONE(["Completions, stock and<br/>population HSL,<br/>subsidised dwellings"])
         RENT(["Mietspiegel, prices and<br/>wages of Hessen,<br/>persons per household"])
@@ -255,13 +249,12 @@ flowchart LR
         K["K. View Neubau"]
         L["L. View Miete"]
         M["M. Roofs per area"]
-        N["N. Gaps per area"]
     end
 
     subgraph TGT["Target in the map file"]
         IND["Indicators per<br/>district and quarter"]
         SURV["Survey layers<br/>on the districts"]
-        OVL["Overlays: Milieuschutz,<br/>Ortsbild, B-Pläne,<br/>Bodenrichtwert, Flachdächer,<br/>Baulücken"]
+        OVL["Overlays: Milieuschutz,<br/>Ortsbild, B-Pläne,<br/>Bodenrichtwert, Flachdächer"]
         GRID["Owner grid"]
         TREND["View Trend"]
         NEW["View Neubau"]
@@ -308,11 +301,6 @@ flowchart LR
     BORIS --> M
     M --> IND
     M --> I
-    A --> N
-    ALKIS --> N
-    BORIS --> N
-    N --> IND
-    N --> I
     ZDB --> J
     COMP --> J
     COMP -.->|"names in the ⓘ"| IND
@@ -346,7 +334,6 @@ Sources and their paths:
 | planAS B-Pläne im Verfahren | `sources/frankfurt/geodata/` | F, I | `land` | B-Plan im Verfahren, overlay |
 | BORIS Hessen | `sources/hessen/boris/` | D, I | `land` | Bodenrichtwert, overlay |
 | 3D-Gebäudemodell LoD2 Hessen (parts, Gemarkung counts); BORIS zones; synopsis of the Hessische Bauordnung, Baupaket I (check of the wall strip) | `sources/hessen/lod2/`, `sources/hessen/boris/`, `sources/other/` | I, M | `flat_roofs` | Niedrige Flachdächer, overlay |
-| ALKIS Hessen (parcels, buildings, land use); height models DOM1 and DGM1 and orthophoto DOP20 (cover of the gaps); BORIS zones; hand verdicts and suitability examples | `sources/hessen/alkis/`, `sources/hessen/boris/`, `reference/` | I, N | `building_gaps` | Baulücken, overlay |
 | ABG sites (own research) | `sources/other/` | C | `public_housing` | ABG and Nassauische Heimstätte |
 | Texts of companies and owners | `sources/companies/`, `sources/frankfurt/parlis/`, `sources/other/` | J; names in the ⓘ (dotted), checks | `ownership_shares`, `ownership_history` | names in the ⓘ and in the view Trend |
 | Completions, dwelling stock and population (Regionaldatenbank, HSL); subsidised dwellings (PARLIS) | `sources/regionalstatistik/`, `sources/hessen/statistics/`, `sources/frankfurt/parlis/` | K | `new_construction` | view Neubau |
@@ -384,8 +371,8 @@ Mappings:
   per income group and survey area for the tooltip. `survey_half_widths` holds the half widths for the Unsicherheit.
   `survey_calc_examples` holds the worked example. `survey_respondents` (working data) holds the respondents of both
   years for use cases that recompute the burden with `burden_ratios`.
-- **I. Overlays** (`land`, `protection`, `ownership_cells`, `flat_roofs`, `building_gaps`). Shapes are simplified
-  (building gaps 0.5 m, flat roofs 1 m, statutes 2 m, plans and areas 5 m, land value zones 10 m) and converted to
+- **I. Overlays** (`land`, `protection`, `ownership_cells`, `flat_roofs`). Shapes are simplified
+  (flat roofs 1 m, statutes 2 m, plans and areas 5 m, land value zones 10 m) and converted to
   WGS84. The owner grid holds cells with at least 10 estimated dwellings as integer rows. Why: the file stays under its
   size limit.
 - **J. View Trend** (`ownership_history`). Zensus database tables for Frankfurt, 2011 and 2022 on the territory of
@@ -425,11 +412,6 @@ Mappings:
 - **M. Roofs per area** (`flat_roofs`). Each roof candidate takes the district and the quarter that contain its
   representative point. A roof in no district drops out. The area of a district or quarter is the sum of its counted
   roofs, each without its wall strip (2.5 m in front of a wall more than 3 m higher, `WALL_GAP_M`). Why: a building
-  belongs to one area, and the sums close.
-- **N. Gaps per area** (`building_gaps`). The step reruns the geometry rule on the three ALKIS extracts, then the zone
-  rule of BORIS and the cover classes of `building_gaps_cover.csv`, then the hand verdicts of `reference/`. Height
-  model and orthophoto enter only through that cover extract (`update_alkis`). Each gap takes the district and the
-  quarter that contain its representative point. The area of an area is the sum of its counted gaps. Why: a parcel
   belongs to one area, and the sums close.
 
 Rules of the numbers (published values first, Zensus notation, estimates): `docs/data-rules.md`.

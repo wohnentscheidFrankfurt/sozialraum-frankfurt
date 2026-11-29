@@ -18,16 +18,15 @@ sources:
     as_of: "Lieferung {lod2_as_of}"
     license: "Geobasisdaten Hessen, Nutzung ohne Einschränkung, verändert"
 
-# The overlay: title in the list, the two key rows, tip before the values in the tooltip and the result protocol of the ⓘ
+# The overlay: title in the list, the key row, tip before the values in the tooltip and the result protocol of the ⓘ
 overlays:
   flat_roofs:
-    title: "Niedrige Flachdächer (braun)"
-    key: "Niedriges Flachdach, zählt"
-    key_not_counted: "Niedriges Flachdach, zählt nicht"
+    title: "Niedrige Flachdächer (magenta)"
+    key: "Niedriges Flachdach"
     tip: "Flachdach:"
     source: "{@ROOF_FLAT.source}"
     as_of: "{@ROOF_FLAT.as_of}"
-    rule: "Die Karte zeigt Gebäude mit mindestens {min_roof} m² Flachdach in {height_min} bis unter {height_max} m Höhe. Dächer ohne Muster zählen nicht für die Fläche je Gebiet. Ausgeschlossene Gebäude wie Kirchen oder Krankenhäuser zeichnet die Karte nicht."
+    rule: "Die Karte zeigt Gebäude mit mindestens {min_roof} m² Flachdach in {height_min} bis unter {height_max} m Höhe. Sie zeichnet nur die Dächer, die für die Fläche je Gebiet zählen."
 
 # Why a roof does not count, after „Zählt nicht:“ in its tooltip (Roof.reason)
 not_counted:

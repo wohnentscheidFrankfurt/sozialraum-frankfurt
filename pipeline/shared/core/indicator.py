@@ -48,7 +48,6 @@ class Source:
     title: str
     as_of: str  # {fetch_date} stands for the fetch date of the WFS data; assembly puts it in
     license: str
-    url: str = ""  # the page of the publisher: the footer links the title to it (docs/design.md, Layouts)
 
 
 PLACEHOLDER = re.compile(r"\{(\w+)\}")  # {name} in a catalog text; fill puts the number in

@@ -36,7 +36,7 @@ def _values(t: Texts) -> dict[str, str]:
 def _indicators(t: Texts) -> list[Indicator]:
     v = _values(t)
     return [Indicator("ROOF_FLAT", t["ROOF_FLAT.title"], t["core.groups.land"], "m²", BOTH, t["ROOF_FLAT.source"],
-                      t.fill("ROOF_FLAT.as_of", **v), t.fill("ROOF_FLAT.calc", **v), "color:#8a5a2b", 0,
+                      t.fill("ROOF_FLAT.as_of", **v), t.fill("ROOF_FLAT.calc", **v), "color:#c51b7d", 0,
                       rule=t.fill("ROOF_FLAT.rule", **v), uncertainty=t.fill("ROOF_FLAT.uncertainty", **v),
                       legend_note=t["ROOF_FLAT.legend_note"], section="land")]
 
@@ -52,7 +52,7 @@ def _overlays(t: Texts) -> dict[str, dict]:
 
 INDICATORS: dict[str, list[Indicator]] = per_language(_indicators, T)
 SOURCES: dict[str, list[Source]] = per_language(_sources, T)
-# The overlay: title in the list, the two key rows, tip before the values in the tooltip, result protocol of the ⓘ
+# The overlay: title in the list, the key row, tip before the values in the tooltip, result protocol of the ⓘ
 OVERLAYS: dict[str, dict[str, dict]] = per_language(_overlays, T)
 # Why a roof does not count, after „Zählt nicht:“ in its tooltip (Roof.reason)
 NOT_COUNTED: dict[str, dict[str, str]] = per_language(

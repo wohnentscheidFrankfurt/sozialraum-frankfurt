@@ -35,7 +35,7 @@ def test_the_indicator():
     """Tests check rules and numbers, not wording (tests/test_text_copies.py)."""
     (k,) = INDICATORS
     assert (k.id, k.group, k.unit, k.levels, k.decimals, k.section) == ("ROOF_FLAT", "Boden", "m²", BOTH, 0, "land")
-    assert k.layer and k.criterion and not k.estimate and k.ramp != "orange"
+    assert k.layer and k.criterion and not k.estimate and k.ramp == "color:#c51b7d"  # the colour of the overlay
     assert (k.source, k.legend_note) == (TEXTS["ROOF_FLAT.source"], TEXTS["ROOF_FLAT.legend_note"])
     assert TEXTS.date(LOD2_DATE) == LOD2_AS_OF and TEXTS.date(BORIS_ZONES_DATE) == BORIS_ZONES_AS_OF
     assert (LOD2_AS_OF, LOD2_CREATED_YEAR, BORIS_ZONES_AS_OF) == ("26.6.2026", "2020", "1.1.2024")
@@ -83,8 +83,8 @@ def test_texts_are_full_sentences_without_working_terms():
 
 def test_the_overlay_and_the_source():
     o = OVERLAYS["flat_roofs"]
-    assert set(o) == {"title", "key", "key_not_counted", "tip", "source", "as_of", "rule"}
-    assert o["key_not_counted"].startswith(o["key"]) and o["tip"].endswith(":")
+    assert set(o) == {"title", "key", "tip", "source", "as_of", "rule"}
+    assert o["tip"].endswith(":")
     assert o["source"] == INDICATORS[0].source and o["as_of"] == INDICATORS[0].as_of
     (s,) = SOURCES
     assert LOD2_AS_OF in s.as_of and "verändert" in s.license

@@ -104,12 +104,12 @@ def test_layer_order_names_every_indicator_once():
     assert [k.id for k in CATALOG] == list(LAYER_ORDER)
 
 
-def test_map_overlays_has_all_nine_with_the_fetch_date():
+def test_map_overlays_has_all_eight_with_the_fetch_date():
     info = map_overlays({"fetch_date": "1.10.2026"}, "de")
     assert list(info) == ["social_preservation", "social_preservation_pending", "townscape", "townscape_pending",
-                          "pending_plans", "land_value", "flat_roofs", "building_gaps", "grid"]
+                          "pending_plans", "land_value", "flat_roofs", "grid"]
     # docs/texts.md, ⓘ protocol: areas need no Rechnung, the grid has one
-    assert all({"title", "source", "as_of", "rule"} <= set(v) <= {"title", "key", "key_not_counted", "tip", "since",
+    assert all({"title", "source", "as_of", "rule"} <= set(v) <= {"title", "key", "tip", "since",
                                                                  "source", "as_of", "calc",
                                                                  "rule", "uncertainty"}
                and all(v.values()) for v in info.values())
@@ -122,7 +122,7 @@ def test_overlays_carry_the_name_of_their_key_row_without_the_pattern_word():
     info = map_overlays({"fetch_date": "1.10.2026"}, "de")
     keys = {n: v["key"] for n, v in info.items() if "key" in v}
     assert list(keys) == ["social_preservation", "social_preservation_pending", "townscape", "townscape_pending",
-                          "pending_plans", "land_value", "flat_roofs", "building_gaps"]
+                          "pending_plans", "land_value", "flat_roofs"]
     # the pattern word stands in brackets: the key row has none, the sidebar keeps it
     assert all(k.strip() and "(" not in k for k in keys.values()) and len(set(keys.values())) == len(keys)
     assert "(" in info["social_preservation"]["title"]
@@ -374,8 +374,7 @@ def test_owner_groups_have_the_colours_of_the_view_trend():
 def test_map_sources_put_in_the_fetch_date_and_keep_the_footer_fields():
     out = map_sources(FETCH, "de")
     assert len(out) == len(SOURCE_ORDER) == len({s.title for s in SOURCE_ORDER})
-    assert all(set(s) == {"title", "as_of", "license", "url"} and "{" not in s["as_of"] for s in out)
-    assert all(s["url"] == "" or s["url"].startswith("https://") for s in out)
+    assert all(set(s) == {"title", "as_of", "license"} and "{" not in s["as_of"] for s in out)
     from pipeline.use_cases.protection.catalog import SOURCES as PROTECTION_SOURCES
     planas = PROTECTION_SOURCES["de"][0]
     assert "{fetch_date}" in planas.as_of and "8.10.2026" in out[SOURCE_ORDER.index(planas)]["as_of"]
@@ -396,7 +395,7 @@ SECTION_IDS = {
     "stock": ["SH_SHARE", "SH_COUNT", "HOU_VACANT_MARKET", "HOU_VACANT_MARKET_DWELLINGS", "HOU_VACANT_ALL",
               "HOU_VACANT_ALL_DWELLINGS", "HOU_PRE1919", "HOU_PRE1919_DWELLINGS", "HOU_1949_1978",
               "HOU_1949_1978_DWELLINGS"],
-    "land": ["LAND_VALUE", "ROOF_FLAT", "GAP_AREA"],
+    "land": ["LAND_VALUE", "ROOF_FLAT"],
     "planning": ["PROT_SOCIAL", "LAND_PENDING_PLAN"],
 }
 

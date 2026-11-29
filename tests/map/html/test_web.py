@@ -61,9 +61,9 @@ def test_every_view_and_chart_has_a_fixed_link():
 LAYER_IDS = ["OWN_PUBLIC", "OWN_COOP", "OWN_COMPANY", "OWN_PERSON", "OWN_STATE", "SOC_MIN_INCOME", "SOC_UNEMPLOYED",
              "SOC_INDEX", "LIF_ATTACHMENT", "HOU_RENTERS", "HOU_RENT", "LIF_RENT_BURDEN_RATIO", "SH_SHARE",
              "HOU_VACANT_MARKET", "HOU_VACANT_ALL", "HOU_PRE1919", "HOU_1949_1978", "LAND_VALUE", "ROOF_FLAT",
-             "GAP_AREA", "ELEC_STRONGEST", "ELEC_TURNOUT"]
+             "ELEC_STRONGEST", "ELEC_TURNOUT"]
 OVERLAY_NAMES = ["social_preservation", "social_preservation_pending", "townscape", "townscape_pending",
-                 "pending_plans", "land_value", "flat_roofs", "building_gaps", "grid"]
+                 "pending_plans", "land_value", "flat_roofs", "grid"]
 
 
 def test_ids_of_map_links_never_change():

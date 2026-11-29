@@ -120,10 +120,6 @@ EXPECTED_SOCIAL_PRESERVATION_CSV = REFERENCE / "social_preservation_expected.csv
 CHECK_REFERENCE_CSV = REFERENCE / "check_reference.csv"
 MONITORING_CITY_VALUES_CSV = REFERENCE / "monitoring_city_values.csv"
 FLAT_ROOFS_REFERENCE_CSV = REFERENCE / "flat_roofs_reference.csv"  # buildings read in the raw GML, check the extract
-BUILDING_GAPS_REFERENCE_CSV = REFERENCE / "building_gaps_reference.csv"  # hand verdicts of the candidates
-BUILDING_GAPS_PARCELS_CSV = REFERENCE / "building_gaps_parcels.csv"  # parcels read in the raw NAS, check the extract
-BUILDING_GAPS_KNOWN_CSV = REFERENCE / "building_gaps_known.csv"  # known cases of the user
-BUILDING_GAPS_EXAMPLES_CSV = REFERENCE / "building_gaps_examples.csv"  # the examples of the suitability texts
 BMF_WAGE_TAX_CSV = REFERENCE / "bmf_wage_tax.csv"  # wage tax and Soli of the BMF calculators, checks the net wage
 
 _ZENSUS_2022 = "https://www.destatis.de/static/DE/zensus/gitterdaten/"
@@ -146,29 +142,6 @@ LOD2_GEMARKUNGEN_CSV = LOD2_DIR / "lod2_frankfurt_gemarkungen.csv"
 LOD2_PRODUCT_DESCRIPTION_PDF = LOD2_DIR / "Produktbeschreibung_3D-Gebäudemodelle.pdf"
 LOD2_PACKAGE = CACHE / "lod2" / "frankfurt_lod2.zip"
 LOD2_LISTING = CACHE / "lod2" / "listing.json"
-# ALKIS (Liegenschaftskataster, NAS), DOM1 and DGM1 of Hessen: the same download center. The orthophoto comes from the
-# free WMS (building gaps: ALKIS extracts and the cover of the candidates, sources/README.md)
-ALKIS_FOLDER = "Liegenschaftskataster/Bestandsdatenausgabe Grundriss (xml)/Kreisfreie Stadt Frankfurt am Main"
-DOM_FOLDER = "3D-Daten/Digitales Oberflächenmodell (DOM1)/Kreisfreie Stadt Frankfurt am Main"
-DGM_FOLDER = "3D-Daten/Digitales Geländemodell (DGM1)/Kreisfreie Stadt Frankfurt am Main"
-_CENTER = LOD2_HOST + "/INTERSHOP/rest/WFS/HLBG-Geodaten-Site/-/downloadcenter?path="
-ALKIS_API = _CENTER + urllib.parse.quote(ALKIS_FOLDER) + "&navigation=all"
-DOM_API = _CENTER + urllib.parse.quote(DOM_FOLDER) + "&navigation=all"
-DGM_API = _CENTER + urllib.parse.quote(DGM_FOLDER) + "&navigation=all"
-ALKIS_PACKAGE = CACHE / "alkis" / "frankfurt_alkis.zip"
-DOM_PACKAGE = CACHE / "dom" / "frankfurt_dom1.zip"
-DGM_PACKAGE = CACHE / "dgm" / "frankfurt_dgm1.zip"
-ALKIS_LISTING = CACHE / "alkis" / "listing.json"
-DOM_LISTING = CACHE / "dom" / "listing.json"
-DGM_LISTING = CACHE / "dgm" / "listing.json"
-DOP_WMS = "https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows"
-DOP_CACHE = CACHE / "dop"
-ALKIS_DIR = SOURCES / "hessen" / "alkis"
-ALKIS_PARCELS_CSV = ALKIS_DIR / "alkis_parcels.csv.gz"
-ALKIS_BUILDINGS_CSV = ALKIS_DIR / "alkis_buildings.csv.gz"
-ALKIS_LANDUSE_CSV = ALKIS_DIR / "alkis_landuse.csv.gz"
-ALKIS_META_CSV = ALKIS_DIR / "alkis_meta.csv"
-BUILDING_GAPS_COVER_CSV = ALKIS_DIR / "building_gaps_cover.csv"
 # Synopsis of the HMWVW on Baupaket I (22.10.2025): the smallest Abstandsfläche of HBO § 6 (5), the wall strip of the
 # flat roofs (pipeline/use_cases/flat_roofs/checks.py, check_building_code)
 HBO_SYNOPSIS_PDF = SOURCES / "other" / "2025_HBO_Synopse_Baupaket_I.pdf"

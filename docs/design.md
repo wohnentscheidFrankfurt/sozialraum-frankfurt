@@ -153,8 +153,6 @@ The layout depends only on the window (`web/map.css`).
 
 - The page never scrolls sideways. It uses `100dvh`, `viewport-fit=cover` and the safe-area insets.
 - The footer is one line („Erstellt am … · Quellen“). Open, it takes at most 40 % of the window.
-- A source with a page (`Source.url`) links its title in the source list. The link opens a new tab. Only the
-  Gemeinwohlbau has one (user, 15.11.2026: its idea deserves a pointer).
 - Below 430 px of window width the header shrinks its gaps, below 360 px also its fonts. The four view buttons stay
   in one line.
 - Below 320 px the header may wrap the view buttons to a row of their own. They still stay in one line.
@@ -294,15 +292,19 @@ The layout depends only on the window (`web/map.css`).
 - Ortsbildsatzung is blue with dots; in procedure dashed blue. B-Pläne im Verfahren are a violet line. Bodenrichtwert
   zones are thin grey lines.
 - The 100-m grid shows each cell in the colour of its largest owner group, from zoom 14. Below, the key asks to zoom.
-- The low flat roofs are dark brown (`#5a3210`). A counted roof has a heavy outline on a white casing and a brown
-  cross-hatch. A roof that does not count has a thin outline on a white casing and no fill. No flat fill and no dashes
-  (dashes mean „im Verfahren“). The key has one row for each look.
-- Building gaps are magenta (`#c51b7d`, the ramp end of the layer `GAP_AREA`). One look for every drawn parcel, counted
-  or to check on site: a 2.5 px outline on a white casing, no fill. The key has one row „Baulücke“. The tooltip says
-  „Muss vor Ort geprüft werden.“ for a site gap and never „Zählt nicht“. ΔE (CIEDE2000) to the nearest colour:
-  20.9 (`#6a3d9a`), then 24.6 to 27 for the owner reds and violets. No minimum zoom: the drawn gaps are few.
-- Each overlay may set a minimum zoom (`minZoom`, `zoomNote` in `APP.overlays`): grid 14, flat roofs 15. Below it the
-  overlay is not drawn and the key shows its note. The roofs are 4,000 polygons: they must not exist at low zoom.
+- The low flat roofs are magenta (`#c51b7d`, the ramp end of the layer `ROOF_FLAT`). The map draws only the roofs that
+  count. A roof has a 2 px outline on a white casing and a magenta cross-hatch. No flat fill and no dashes (dashes mean
+  „im Verfahren“). The key has one row „Niedriges Flachdach“. The roofs that do not count stay in the payload with their
+  reason. Why: they show nothing the map needs now. ΔE (CIEDE2000) to the nearest colour: 20.9 (`#6a3d9a`), then 24.6 to
+  27 for the owner reds and violets.
+- Below zoom 15 each roof is one point on the roof (`APP.pointOn`): the centre of its bounds, or the middle of the
+  widest inner stretch where the centre lies outside (an L shape, a courtyard). Why: a roof is about 33 m in the median,
+  a pixel at zoom 11 about 49 m, so an outline would vanish. A point is magenta with a radius of 2 px and a white ring
+  of 0.75 px. The points lie on canvas in their own pane (`roof-points`, below the SVG outlines). The pane lets the
+  pointer through. The key row shows a point swatch. The tooltip names a roof only from zoom 15.
+- Each overlay may set a minimum zoom (`minZoom`, `zoomNote` in `APP.overlays`): the grid 14. Below it the overlay is
+  not drawn and the key shows its note. An overlay may instead draw points below a zoom (`points`, `pointsBelow`):
+  the flat roofs below 15. Why: 4,000 roofs as SVG polygons with casing make moving slow, 4,000 canvas points do not.
 - Overlays catch no pointer (`interactive: false`), so a click reaches the area below. Milieuschutz lies on top
   (`APP.FRONT` in `web/js/04_overlays.js`).
 - The legend key has one row per visible overlay; its swatch looks like the line on the map. An overlay without
@@ -391,8 +393,7 @@ The layout depends only on the window (`web/map.css`).
 | `#d0d0d0`, dashed | small Bezirke |
 | `#e8e8e8`, border `#bbb` | the other areas while exploring |
 | `#1a1a1a`; `#1d4f91`; `#6a3d9a`; `#7f7f7f` | overlays: Milieuschutz; Ortsbildsatzung; B-Pläne; Bodenrichtwert zones |
-| `#5a3210` | overlay: low flat roofs |
-| `#c51b7d` | overlay: building gaps; ramp end of `GAP_AREA` |
+| `#c51b7d` | overlay: low flat roofs (the ramp end of `ROOF_FLAT`) |
 | `#fff3cd` | warning box of a small area in the profile |
 
 ## View Trend

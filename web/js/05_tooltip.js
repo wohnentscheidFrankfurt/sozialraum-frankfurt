@@ -4,7 +4,7 @@
 // Point in polygon or multipolygon. Holes: the point must lie in an odd number of rings.
 APP.inPolygon = function (geometry, lng, lat) {
   const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.type === "MultiPolygon" ? geometry.coordinates : [];
-  return polygons.some((rings) => rings.reduce((n, r) => n + APP.inRing(r, lng, lat), 0) % 2 === 1);
+  return polygons.some((rings) => APP.inRings(rings, lng, lat));
 };
 // Properties of all features of a GeoJSON layer at the point. The bounds of each area filter first.
 APP.featuresAt = function (layer, latlng) {

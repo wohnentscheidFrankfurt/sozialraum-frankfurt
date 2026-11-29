@@ -78,7 +78,7 @@ New environment: `uv venv --python 3.12 .venv && uv pip install --python .venv/b
   `datasets.py` (all interim data), `store.py`, `steps.py`, `download.py`.
   `shared/`: `core`, `readers`, `zensus`, `geography`. `use_cases/`: `ownership_cells`, `public_housing`, `coops`,
   `ownership_shares`, `ownership_history`, `new_construction`, `monitoring`, `survey`, `rent_burden`, `social_housing`,
-  `housing`, `construction_year`, `land`, `flat_roofs`, `building_gaps`, `protection`, `election`, `candidates`.
+  `housing`, `construction_year`, `land`, `flat_roofs`, `protection`, `election`, `candidates`.
   `map/`: `assembly`, `checks`, `html`.
   Each use case has a README: what, formula, why, inputs, output, checks, limits. Each use case has its own
   `catalog.py` (title and the result protocol of the ⓘ: source, as-of date, calculation, rule, uncertainty) and its
