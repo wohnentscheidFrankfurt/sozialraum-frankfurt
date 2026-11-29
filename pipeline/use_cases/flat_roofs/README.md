@@ -1,10 +1,10 @@
 # flat_roofs: „Niedrige Flachdächer“
 
 ## Shows
-`ROOF_FLAT` (layer, topic „Boden“): counted area of low flat roofs in m² per district and Stadtteil. Overlay
-„Niedrige Flachdächer (braun)“ (`flat_roofs`): the roofs themselves, with the two key rows „Niedriges Flachdach, zählt“
-and „Niedriges Flachdach, zählt nicht“. The ⓘ of the layer shows the funnel of the whole city as a written sum, ending
-in an estimate of light modules.
+`ROOF_FLAT` (layer, topic „Boden“): counted area of low flat roofs in m² per district and Stadtteil. Overlay „Niedrige
+Flachdächer (magenta)“ (`flat_roofs`): the counted roofs themselves, with the key row „Niedriges Flachdach“. The roofs
+that do not count stay in the payload with their reason, but the map does not draw them. The ⓘ of the layer shows the
+funnel of the whole city as a written sum, ending in an estimate of light modules.
 
 ## Formula
 1. A part of a building is a low flat part if its roof type is flat, its function is not excluded, and its height is
@@ -28,7 +28,7 @@ in an estimate of light modules.
 
 ## Why
 Low flat roofs in housing areas may carry light modules for housing. The layer shows where they are many. The overlay
-shows each roof and why it does or does not count. In front of a taller wall the building code keeps an Abstandsfläche
+shows each counted roof and its area and height. In front of a taller wall the building code keeps an Abstandsfläche
 free. The map keeps the smallest one, 2.5 m, and counts the rest of the roof. Dropping the whole roof instead would
 count about half the area (variants in the finding).
 

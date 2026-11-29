@@ -5,7 +5,7 @@ APP.svg = L.svg({ pane: "overlays-top" });
 // Overlays must stay visible on every layer colour: dark lines, a white casing and a pattern instead of a flat fill.
 APP.MILIEU = "#1a1a1a";
 APP.TOWNSCAPE = "#1d4f91";
-APP.ROOF = "#5a3210";
+APP.ROOF = "#c51b7d"; // same tone as the ramp of ROOF_FLAT (pipeline/use_cases/flat_roofs/catalog.py)
 APP.insertPattern = function () {
   const svg = APP.svg._container;
   if (!svg || svg.querySelector("#hatch")) return;
@@ -20,16 +20,16 @@ APP.insertPattern = function () {
 APP.outline = (data, style) => L.geoJSON(data, { renderer: APP.svg, interactive: false, style });
 APP.casing = (data, weight, dashArray) => APP.outline(data, { color: "#ffffff", weight: weight + 3, opacity: 0.9, fill: false, dashArray });
 
-// Low flat roofs: a counted roof has a heavy dark brown outline and a brown cross-hatch, a roof that does not count only a
-// thin brown outline. No flat fill and no dashes (dashes mean "im Verfahren"). Casing and line share the weights.
-APP.roofWeight = (f) => (f.properties.counts ? 2 : 1);
+// Low flat roofs: the map draws only the roofs that count, with a heavy magenta outline and a magenta cross-hatch. No flat
+// fill and no dashes (dashes mean "im Verfahren"). The roofs that do not count stay in the payload but are not drawn.
+APP.roofCounts = (f) => f.properties.counts === 1;
 APP.roofLayers = function () {
   const data = APP.data.flat_roofs;
   return {
-    layer: L.geoJSON(data, { renderer: APP.svg, interactive: false,
-      style: (f) => ({ color: APP.ROOF, weight: APP.roofWeight(f), opacity: 1, fill: f.properties.counts === 1, fillOpacity: 1, className: f.properties.counts ? "flat-roof" : "flat-roof-not" }) }),
-    casing: L.geoJSON(data, { renderer: APP.svg, interactive: false,
-      style: (f) => ({ color: "#ffffff", weight: APP.roofWeight(f) + 3, opacity: 0.9, fill: false }) }),
+    layer: L.geoJSON(data, { renderer: APP.svg, interactive: false, filter: APP.roofCounts,
+      style: { color: APP.ROOF, weight: 2, opacity: 1, fillOpacity: 1, className: "flat-roof" } }),
+    casing: L.geoJSON(data, { renderer: APP.svg, interactive: false, filter: APP.roofCounts,
+      style: { color: "#ffffff", weight: 5, opacity: 0.9, fill: false } }),
   };
 };
 
@@ -70,21 +70,17 @@ APP.pointOn = function (layer) {
 APP.roofs = APP.roofLayers();
 // Below zoom 15 each roof is one point on the roof (APP.pointOn): a roof is about 33 m, a pixel at zoom 11 about 49 m,
 // so its outline would vanish. 4,000 points on canvas stay smooth. The pane lies below the outlines and lets the pointer
-// through, so a click reaches the area. Counted roofs are filled and drawn last (on top), the others are hollow.
+// through, so a click reaches the area. One magenta point with a thin white ring per drawn roof.
 APP.ROOF_POINTS_BELOW = 15;
 APP.map.createPane("roof-points").style.zIndex = 440;
 APP.map.getPane("roof-points").style.pointerEvents = "none";
-APP.roofPointStyle = (counts) => (counts
-  ? { radius: 3.5, color: "#ffffff", weight: 1, opacity: 1, fillColor: APP.ROOF, fillOpacity: 1 }
-  : { radius: 2.5, color: APP.ROOF, weight: 1.5, opacity: 1, fillColor: "#ffffff", fillOpacity: 1 });
 APP.roofPoints = function () {
-  const renderer = L.canvas({ pane: "roof-points" }), group = L.featureGroup(), roofs = APP.roofs.layer.getLayers();
-  for (const counts of [0, 1]) {
-    for (const l of roofs.filter((r) => (r.feature.properties.counts === 1 ? 1 : 0) === counts)) {
-      const point = L.circleMarker(APP.pointOn(l), { renderer, interactive: false, ...APP.roofPointStyle(counts) });
-      point.feature = l.feature;
-      group.addLayer(point);
-    }
+  const renderer = L.canvas({ pane: "roof-points" }), group = L.featureGroup();
+  for (const l of APP.roofs.layer.getLayers()) {
+    const point = L.circleMarker(APP.pointOn(l), { renderer, interactive: false, radius: 2, color: "#ffffff", weight: 0.75,
+      opacity: 1, fillColor: APP.ROOF, fillOpacity: 1 });
+    point.feature = l.feature;
+    group.addLayer(point);
   }
   return group;
 };
@@ -149,22 +145,16 @@ APP.SWATCHES = {
   pending_plans: "border:2px solid #6a3d9a",
   land_value: "border:1px solid #7f7f7f",
   flat_roofs: `border:2px solid ${APP.ROOF};background:repeating-linear-gradient(45deg,${APP.ROOF} 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,${APP.ROOF} 0 1px,transparent 1px 3px)`,
-  flat_roofs_not_counted: `border:1px solid ${APP.ROOF}`,
-  // the points below zoom 15: the same radii as on the map, centred in the box
-  flat_roofs_point: `background:radial-gradient(circle,${APP.ROOF} 0 3px,#ffffff 3px 4px,transparent 4px)`,
-  flat_roofs_not_counted_point: `background:radial-gradient(circle,#ffffff 0 1.75px,${APP.ROOF} 1.75px 3.25px,transparent 3.25px)`,
+  // the point below zoom 15: the same radius and ring as on the map, centred in the box
+  flat_roofs_point: `background:radial-gradient(circle,${APP.ROOF} 0 2px,#ffffff 2px 2.75px,transparent 2.75px)`,
 };
 APP.overlayKey = function () {
   const swatch = (css, dot) => `<span class="key-swatch${dot ? " key-dot" : ""}" style="${css}"></span>`;
   return Object.entries(APP.overlays).filter(([, u]) => u.on && !u.empty).map(([name]) => {
     const u = APP.overlays[name];
     if (u.minZoom && APP.map.getZoom() < u.minZoom) return `<div class="key-row note">${APP.escape(u.zoomNote)}</div>`;
-    if (name === "flat_roofs") {
-      const dot = APP.map.getZoom() < u.pointsBelow, end = dot ? "_point" : "";
-      return [["flat_roofs", "key"], ["flat_roofs_not_counted", "key_not_counted"]].map(([sw, k]) =>
-        `<div class="key-row">${swatch(APP.SWATCHES[sw + end], dot)}${APP.escape(APP.overlayInfo.flat_roofs[k])}</div>`).join("");
-    }
-    if (name !== "grid") return `<div class="key-row">${swatch(APP.SWATCHES[name])}${APP.escape(APP.overlayInfo[name].key)}</div>`;
+    const dot = Boolean(u.points) && APP.map.getZoom() < u.pointsBelow;
+    if (name !== "grid") return `<div class="key-row">${swatch(APP.SWATCHES[name + (dot ? "_point" : "")], dot)}${APP.escape(APP.overlayInfo[name].key)}</div>`;
     return `<div class="key-row">` + APP.data.grid_groups.map((g) => `<span class="key-group">${swatch(`background:${APP.ownershipById[g].color}`)}` +
       `${APP.escape(APP.ownershipById[g].title)}</span>`).join(" ") + `</div>`;
   }).join("");

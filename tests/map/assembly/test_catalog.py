@@ -109,7 +109,7 @@ def test_map_overlays_has_all_eight_with_the_fetch_date():
     assert list(info) == ["social_preservation", "social_preservation_pending", "townscape", "townscape_pending",
                           "pending_plans", "land_value", "flat_roofs", "grid"]
     # docs/texts.md, ⓘ protocol: areas need no Rechnung, the grid has one
-    assert all({"title", "source", "as_of", "rule"} <= set(v) <= {"title", "key", "key_not_counted", "tip", "since",
+    assert all({"title", "source", "as_of", "rule"} <= set(v) <= {"title", "key", "tip", "since",
                                                                  "source", "as_of", "calc",
                                                                  "rule", "uncertainty"}
                and all(v.values()) for v in info.values())

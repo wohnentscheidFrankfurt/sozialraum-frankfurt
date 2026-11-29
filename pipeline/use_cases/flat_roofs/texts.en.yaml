@@ -18,16 +18,15 @@ sources:
     as_of: "Delivery {lod2_as_of}"
     license: "Geobasisdaten Hessen, use without restriction, modified"
 
-# The overlay: title in the list, the two key rows, tip before the values in the tooltip and the result protocol of the ⓘ
+# The overlay: title in the list, the key row, tip before the values in the tooltip and the result protocol of the ⓘ
 overlays:
   flat_roofs:
-    title: "Low flat roofs (brown)"
-    key: "Low flat roof, counts"
-    key_not_counted: "Low flat roof, does not count"
+    title: "Low flat roofs (magenta)"
+    key: "Low flat roof"
     tip: "Flat roof:"
     source: "{@ROOF_FLAT.source}"
     as_of: "{@ROOF_FLAT.as_of}"
-    rule: "The map shows buildings with at least {min_roof} m² of flat roof at {height_min} to under {height_max} m height. Roofs without a pattern do not count towards the total for the area. The map does not draw excluded buildings such as churches or hospitals."
+    rule: "The map shows buildings with at least {min_roof} m² of flat roof at {height_min} to under {height_max} m height. It draws only the roofs that count towards the total for the area."
 
 # Why a roof does not count, after „Does not count:“ in its tooltip (Roof.reason)
 not_counted:
