@@ -523,28 +523,16 @@ Produktbeschreibung_3D-Gebäudemodelle.pdf: product description of the HVBG (Sta
 ## hessen/alkis
 
 ALKIS, Liegenschaftskataster Hessen (HVBG, Geodaten online https://gds.hessen.de), Bestandsdatenausgabe Grundriss (NAS
-XML), Kreisfreie Stadt Frankfurt am Main. Geobasisdaten without restriction. A source note marks changes: „HVBG, eigene
-Auswertung“. The raw package is not stored here (one XML of 6.3 GB, in `cache/alkis/`). Delivery date (`portion_date`):
-see `alkis_meta.csv`. Like the LoD2 package, the link holds a date, so `pipeline/update_sources.py` asks the REST API
-of the download center (`ALKIS_API` in `pipeline/config.py`). It takes the one entry of type „File“ under `downloads`
-(`Frankfurt am Main.zip`, `Frankfurt_am_Main-DOM1.zip`, `Frankfurt_am_Main-DGM1.zip`), never the package „Alle
-Dateien …“ under `packages`: that is a ZIP holding the file's ZIP. Written by `update_alkis` with
-`pipeline/shared/readers/nas.py`. All CSVs hold geometry as WKT in EPSG:25832. The gzip header holds no time, so a rerun
-gives the same bytes.
+XML), Kreisfreie Stadt Frankfurt am Main, with the height models DOM1 and DGM1 and the CIR orthophoto DOP20 (WMS) of the
+same office. Geobasisdaten without restriction. A source note marks changes: „HVBG, eigene Auswertung“. The build reads
+neither file. They stay for the finding `research/2026-11-15-building-gaps.md`. URLs and dates in `sources/fetched.csv`.
 
-- alkis_parcels.csv.gz: one row per parcel. Columns `gml_id`, `kz` (Flurstückskennzeichen), `official_m2`
-  (amtliche Fläche), `created` (Entstehung), `addresses` (count of addresses), `wkt`.
-- alkis_buildings.csv.gz: one row per building. Columns `gml_id`, `function` (Gebäudefunktion), `wkt`.
-- alkis_landuse.csv.gz: one row per area of the actual land use. Columns `gml_id`, `cls` (AX_ class), `function`,
-  `wkt`.
-- alkis_meta.csv: rows `key,value` with `portion_date`, `parcels`, `buildings`, `landuse`, and the thresholds the
-  cover file was measured with (`cover_high_m`, `cover_ndvi_green`; the check compares them with `model.py`).
-- building_gaps_cover.csv: one row per geometry candidate of the building gaps. Columns `gml_id`, `px` (pixels of the
+- alkis_meta.csv: rows `key,value` with `portion_date` (4.11.2026), the counts `parcels`, `buildings`, `landuse` of
+  the delivery, and the thresholds the cover file was measured with (`cover_high_m`, `cover_ndvi_green`).
+- building_gaps_cover.csv: one row per geometry candidate of a building gap. Columns `gml_id`, `px` (pixels of the
   parcel), `building`, `tree`, `green`, `open` (shares of the pixels), `nan_share` (share without height value) and
-  `flight` (date of the orthophoto flight). The height model DOM1 and DGM1 (packages in `cache/dom/` and `cache/dgm/`,
-  same download center) and the CIR orthophoto (WMS `DOP_WMS`, 20 cm, PNGs in `cache/dop/`) enter only this file. They
-  are too large for `sources/`. Its row in `sources/fetched.csv` holds the three URLs (DOM1, DGM1, WMS), joined by a
-  space, and the date of the run.
+  `flight` (date of the orthophoto flight). Its row in `sources/fetched.csv` holds the three URLs (DOM1, DGM1, WMS),
+  joined by a space.
 
 ## regionalstatistik
 
@@ -601,35 +589,7 @@ Finding: `research/2026-11-01-warm-rent-and-income.md`.
 
 ## other
 
-The Bundestag, the Rosa-Luxemburg-Stiftung, the Protestant church, the Hessian building law, the examples of the
-building gaps and our own research.
-
-- `building_gaps_examples/`: the sources of the five suitability examples in the tooltip of a building gap. The build
-  does not read them; `reference/building_gaps_examples.csv` holds the quotes, the URLs and the paths of these copies.
-  Fetched 15.11.2026.
-  - Deutsches Architektenblatt 05/2025, excerpt of seven PDF pages that ZRS Architekten put online (their project
-    Ellener Hof stands in the same article). Magazine p. 24–25 (PDF p. 4–5): the house of the group „Gemeinsam
-    suffizient leben“, Friedberger Landstraße, Frankfurt (312 m², 15 adults and ten children, nine flats).
-    https://www.zrs.berlin/wp-content/uploads/2025/07/250501_DAB-Magazin-05_2025_ZRS_Ellener_Hof.pdf:
-    250501_DAB-Magazin-05_2025_ZRS_Ellener_Hof.pdf
-  - Gemeinwohlbau Berlin, „Investorengespräch Kurzvorstellung“, 06/2026, p. 1 (19 Mieter*innen, 15 m wide) and p. 4
-    (table „Flächenberechnung“, an image: Grundstück 365 qm). Public on Google Drive, byte for byte this copy
-    (checked 15.11.2026). https://drive.google.com/file/d/1ZC27kiv9f84Sxetdd6MQUSzqRwFVdsQ9/view:
-    202606_Investorengespräch_Kurzvorstellung.pdf
-    The page https://gemeinwohlbau.de/idee (Downloads, „Gemeinwohlbau Präsentation“) links a later version of
-    10.9.2026 with the same numbers (p. 1 and p. 4). The map links that page.
-  - ABG Frankfurt Holding, press release 18.12.2025 „Spatenstich für neuen Wohnraum im Gallus: ABG baut auf
-    ehemaligem Bunkerareal 42 geförderte Wohnungen“, Herxheimerstraße 10 (about 2,000 m²).
-    https://www.abg.de/wp-content/uploads/2025_12_18_PM_Herxheimer-Strasse_Spatenstich-fuer-42-gefoerderte-Wohnungen.pdf:
-    2025_12_18_PM_Herxheimer-Strasse_Spatenstich-fuer-42-gefoerderte-Wohnungen.pdf
-  - ABG Frankfurt Holding, press page „ABG stellt 67 Passivhaus-Wohnungen in Frankfurt-Griesheim fertig“, Am
-    Wingertsgrund (5,400 m², 67 flats, ready 5.2.2025), saved as HTML.
-    https://www.abg.de/presse/abg-stellt-67-passivhaus-wohnungen-in-frankfurt-griesheim-fertig/:
-    abg-stellt-67-passivhaus-wohnungen-in-frankfurt-griesheim-fertig.html
-  - gpwirth architekten, project page „Studentenwohnheim Allersberger Straße“, Nürnberg (1,270 qm plot, 177
-    apartments, 2015), saved as HTML.
-    https://www.gpwirth-architekten.de/portfolio/studentenwohnheim-allersberger-strasse/:
-    studentenwohnheim-allersberger-strasse.html
+The Bundestag, the Rosa-Luxemburg-Stiftung, the Protestant church, the Hessian building law and our own research.
 
 - Stellungnahme AfW im Bundestag 2024 (PDF in diesem Ordner, archive, not read by the build,
   `Stellungnahme AfW Frankfurt Bundestag 2024-02-15.pdf`):

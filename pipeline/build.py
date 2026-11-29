@@ -13,7 +13,6 @@ from pipeline.use_cases.candidates import step as candidates_step
 from pipeline.use_cases.election import step as election_step
 from pipeline.use_cases.housing import step as housing_step
 from pipeline.use_cases.flat_roofs import step as flat_roofs_step
-from pipeline.use_cases.building_gaps import step as building_gaps_step
 from pipeline.use_cases.land import step as land_step
 from pipeline.map.html import step as map_step
 from pipeline.use_cases.monitoring import step as monitoring_step
@@ -33,7 +32,7 @@ from pipeline.engine.store import Store
 STEPS = [zensus_step.ZENSUS_STEP, zensus_step.ZENSUS_2011_STEP,
          ownership_cells_step.STEP,
          public_housing_step.STEP, coops_step.STEP, ownership_shares_step.STEP,
-         ownership_history_step.STEP, new_construction_step.STEP, monitoring_step.STEP, survey_step.STEP, rent_burden_step.STEP, protection_step.STEP, land_step.STEP, flat_roofs_step.STEP, building_gaps_step.STEP, election_step.STEP, social_housing_step.STEP,
+         ownership_history_step.STEP, new_construction_step.STEP, monitoring_step.STEP, survey_step.STEP, rent_burden_step.STEP, protection_step.STEP, land_step.STEP, flat_roofs_step.STEP, election_step.STEP, social_housing_step.STEP,
          housing_step.STEP, construction_year_step.STEP,
          assembly_step.STEP, candidates_step.STEP, checks_step.STEP, map_step.STEP]
 

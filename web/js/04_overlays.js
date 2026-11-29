@@ -6,7 +6,6 @@ APP.svg = L.svg({ pane: "overlays-top" });
 APP.MILIEU = "#1a1a1a";
 APP.TOWNSCAPE = "#1d4f91";
 APP.ROOF = "#5a3210";
-APP.GAP = "#c51b7d"; // same tone as the ramp of GAP_AREA (pipeline/use_cases/building_gaps/catalog.py)
 APP.insertPattern = function () {
   const svg = APP.svg._container;
   if (!svg || svg.querySelector("#hatch")) return;
@@ -89,9 +88,6 @@ APP.roofPoints = function () {
   }
   return group;
 };
-// Building gaps: one look for every drawn parcel (counted and to check on site): a magenta outline on a white casing, no fill.
-APP.gaps = { layer: APP.outline(APP.data.building_gaps, { color: APP.GAP, weight: 2.5, opacity: 1, fill: false, className: "building-gap" }),
-  casing: APP.casing(APP.data.building_gaps, 2.5) };
 
 APP.gridLayer = function () {
   const group = L.featureGroup();
@@ -134,8 +130,6 @@ APP.overlays = {
   }), tip: (p) => APP.t("overlays.land_value_tip", { tip: APP.overlayInfo.land_value.tip, value: APP.format(p.land_value, 0), use: APP.escape(p.use) }) },
   flat_roofs: { on: false, layer: APP.roofs.layer, casing: APP.roofs.casing, points: APP.roofPoints(), pointsBelow: APP.ROOF_POINTS_BELOW,
     tip: (p) => APP.overlayInfo.flat_roofs.tip + " " + APP.escape(p.text) },
-  building_gaps: { on: false, layer: APP.gaps.layer, casing: APP.gaps.casing,
-    tip: (p) => APP.overlayInfo.building_gaps.tip + " " + APP.escape(p.text) },
   grid: { on: false, layer: APP.gridLayer(), tip: APP.gridTip, minZoom: 14, zoomNote: APP.t("overlays.zoom_grid") },
 };
 for (const [name, u] of Object.entries(APP.overlays)) u.title = APP.overlayInfo[name].title;
@@ -155,7 +149,6 @@ APP.SWATCHES = {
   pending_plans: "border:2px solid #6a3d9a",
   land_value: "border:1px solid #7f7f7f",
   flat_roofs: `border:2px solid ${APP.ROOF};background:repeating-linear-gradient(45deg,${APP.ROOF} 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,${APP.ROOF} 0 1px,transparent 1px 3px)`,
-  building_gaps: `border:2px solid ${APP.GAP}`,
   flat_roofs_not_counted: `border:1px solid ${APP.ROOF}`,
   // the points below zoom 15: the same radii as on the map, centred in the box
   flat_roofs_point: `background:radial-gradient(circle,${APP.ROOF} 0 3px,#ffffff 3px 4px,transparent 4px)`,
@@ -179,7 +172,7 @@ APP.overlayKey = function () {
 
 // Order to the front: last = on top. Only for the picture; overlays catch no pointer. The outlines lie in
 // their own SVG pane above land values and grid; Milieuschutz lies above Ortsbild.
-APP.FRONT = ["land_value", "grid", "flat_roofs", "building_gaps", "townscape", "townscape_pending", "pending_plans", "social_preservation", "social_preservation_pending"];
+APP.FRONT = ["land_value", "grid", "flat_roofs", "townscape", "townscape_pending", "pending_plans", "social_preservation", "social_preservation_pending"];
 
 APP.updateOverlays = function () {
   const zoom = APP.map.getZoom();

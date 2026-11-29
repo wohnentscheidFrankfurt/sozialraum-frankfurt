@@ -32,8 +32,7 @@ def _store(catalog, indicators):
         "protection_overlays": {k: {} for k in ("social_preservation", "social_preservation_pending", "townscape",
                                                 "townscape_pending")},
         "land_overlays": {"pending_plans": {}, "land_value": {"type": "FeatureCollection", "features": []}},
-        "flat_roofs_overlays": {"flat_roofs": {"type": "FeatureCollection", "features": []}},
-        "building_gaps_overlays": {"building_gaps": {"type": "FeatureCollection", "features": []}}})
+        "flat_roofs_overlays": {"flat_roofs": {"type": "FeatureCollection", "features": []}}})
 
 
 def test_the_payload_holds_only_what_the_browser_reads_but_the_exports_keep_every_column(tmp_path, monkeypatch):
@@ -82,7 +81,7 @@ def test_the_map_step_puts_the_map_catalog_into_the_payload_as_it_is(tmp_path, m
     assert seen["ramp_teal"] == ["#e6fafa", "#b3eeee", "#66dddd", "#16cccc", "#0e8080"]  # the candidates colour by it
     assert seen["hit_border"] == "#e8590c"  # the border of a hit in the candidates, not a literal in JS
     assert seen["election_layers"] == ["ELEC_STRONGEST", "ELEC_TURNOUT"] and "land_value_zones" not in seen
-    assert "land_value" in seen and "flat_roofs" in seen and "building_gaps" in seen
+    assert "land_value" in seen and "flat_roofs" in seen
     assert seen["custom_note"] == CUSTOM_NOTE["de"]
     assert seen["new_construction"] == {"title": "Neubau"}  # the view of the step new_construction, as it is
     assert datasets.MAP_CATALOG.name in store.read_names

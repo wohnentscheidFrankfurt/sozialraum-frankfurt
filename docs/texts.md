@@ -199,8 +199,7 @@ The code and the tests are the truth. Where a rule is pinned by a test, the test
   (`survey_calc_example` in `pipeline/use_cases/survey/catalog.py`). The prose does not repeat what the sum shows.
 - Exception: an ⓘ may carry a sum for the whole city with its own label („Rechnung für ganz Frankfurt“). It ends in a
   model value with „~“, rounded to hundreds („~14.700 leichte Wohnmodule haben Platz“). The rows before it carry
-  „m²“ in their text. Example: `ROOF_FLAT`. `GAP_AREA` has such a sum in parcels. It ends in two counted totals
-  without „~“: „Baulücken zählen“ and „m² zählen“. A step that drops no parcel is left out.
+  „m²“ in their text. Example: `ROOF_FLAT`.
 - The ⓘ of the views Neubau and Miete show their Rechnung as written sums too, after a short prose (sections Neubau
   and Miete). An ⓘ with two sums gives each its own label (`label` of `CalcExample`). The last row of a sum there is
   the value of the chart for the example, with „~“ where it is a model value.
@@ -269,13 +268,6 @@ The code and the tests are the truth. Where a rule is pinned by a test, the test
   the feature). A roof that does not count ends with „Zählt nicht: <reason>“. A counted roof with a wall strip of at
   least 1 m² ends with „Vor einer höheren Wand bleiben <strip> m² frei.“ The height is rounded down to 0.1 m.
   Why: a shown height never contradicts a threshold („3,1 m“ for 3,17 m is under 3,2 m).
-- A building gap reads „Baulücke: Gemarkung 0499, Flur 46, Nr. 325/30. 796 m², 31 m an der Straße, freistehend.“
-  (prefix `tip`, then the parcel, area, front and kind; „zwischen Nachbarhäusern“ or „freistehend“). Area and front
-  are rounded down. A counted gap goes on „Zählt: Parkplatz, geprüft im Luftbild vom 19.8.2025.“ (or „geprüft vor
-  Ort am <date>.“ after a visit). Why: the first-time reader sees at once that it counts. A gap to check on site goes
-  on „Muss vor Ort geprüft werden.“, without a prefix and without „Zählt nicht:“. Why: who wants to know goes there.
-  Both end with the suitability line „Platz zum Beispiel für …“: the largest example the area reaches, with place,
-  number and plot area of the example. A gap judged `not` or not judged yet is not drawn.
 - A land value zone reads „Bodenrichtwert 1.1.2026: 1.600 €/m² (Wohngebiet, Mehrfamilienhäuser)“: area, then the
   building type of BORIS where the zone has one (`use_name`). Zones on top of each other give one row each. Why: in
   mixed areas BORIS lays a zone for houses over one for blocks of flats; the same label for both would confuse.
@@ -493,7 +485,7 @@ add a term here; it keeps the terms that stand.
 | area | Gebiet | A district or a sub-district; the tab „Area“. |
 | all of Frankfurt, City | ganz Frankfurt, Stadt | „All of Frankfurt: ~18.3%“ in the legend, „City ~18.3%“ in the profile. |
 | 100 m grid square | 100-m-Feld | Never „cell“. |
-| centre | Mittelpunkt | Of a grid square, a zone or a parcel. „midpoint“ only for the middle of a bracket. |
+| centre | Mittelpunkt | Of a grid square or a zone. „midpoint“ only for the middle of a bracket. |
 | level | Ebene | |
 | indicator | Kennzahl | |
 | layer | Schicht | |
@@ -576,11 +568,8 @@ add a term here; it keeps the terms that stand.
 | in preparation | im Verfahren | Plans and statutes. Never „pending“. |
 | social preservation statute | Milieuschutz | § 172 para. 1 no. 2 BauGB; also „social preservation“. Its ⓘ: „These statutes aim to protect the current mix of residents.“ |
 | townscape statute | Ortsbildsatzung | Its ⓘ: „These statutes protect the look of a place.“ |
-| building gap | Baulücke | |
-| unused land | Brache | Never „wasteland“. |
 | block of flats | Mehrfamilienhaus | Never „multi-family house“. |
 | roof surface | Dachfläche | „area“ is the Gebiet. |
-| parcel | Flurstück | |
 | low flat roof | niedriges Flachdach | |
 | light housing module | leichtes Wohnmodul | |
 | city council election | Stadtverordnetenwahl | |

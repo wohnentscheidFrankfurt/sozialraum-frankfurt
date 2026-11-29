@@ -153,8 +153,6 @@ The layout depends only on the window (`web/map.css`).
 
 - The page never scrolls sideways. It uses `100dvh`, `viewport-fit=cover` and the safe-area insets.
 - The footer is one line („Erstellt am … · Quellen“). Open, it takes at most 40 % of the window.
-- A source with a page (`Source.url`) links its title in the source list. The link opens a new tab. Only the
-  Gemeinwohlbau has one (user, 15.11.2026: its idea deserves a pointer).
 - Below 430 px of window width the header shrinks its gaps, below 360 px also its fonts. The four view buttons stay
   in one line.
 - Below 320 px the header may wrap the view buttons to a row of their own. They still stay in one line.
@@ -303,10 +301,6 @@ The layout depends only on the window (`web/map.css`).
   white ring), a roof that does not count a white point with a brown ring (radius 2.5 px), drawn below. The points lie
   on canvas in their own pane (`roof-points`, below the SVG outlines). The pane lets the pointer through. The key keeps
   its two rows with point swatches. The tooltip names a roof only from zoom 15.
-- Building gaps are magenta (`#c51b7d`, the ramp end of the layer `GAP_AREA`). One look for every drawn parcel, counted
-  or to check on site: a 2.5 px outline on a white casing, no fill. The key has one row „Baulücke“. The tooltip says
-  „Muss vor Ort geprüft werden.“ for a site gap and never „Zählt nicht“. ΔE (CIEDE2000) to the nearest colour:
-  20.9 (`#6a3d9a`), then 24.6 to 27 for the owner reds and violets. No minimum zoom: the drawn gaps are few.
 - Each overlay may set a minimum zoom (`minZoom`, `zoomNote` in `APP.overlays`): the grid 14. Below it the overlay is
   not drawn and the key shows its note. An overlay may instead draw points below a zoom (`points`, `pointsBelow`):
   the flat roofs below 15. Why: 4,000 roofs as SVG polygons with casing make moving slow, 4,000 canvas points do not.
@@ -399,7 +393,6 @@ The layout depends only on the window (`web/map.css`).
 | `#e8e8e8`, border `#bbb` | the other areas while exploring |
 | `#1a1a1a`; `#1d4f91`; `#6a3d9a`; `#7f7f7f` | overlays: Milieuschutz; Ortsbildsatzung; B-Pläne; Bodenrichtwert zones |
 | `#5a3210` | overlay: low flat roofs |
-| `#c51b7d` | overlay: building gaps; ramp end of `GAP_AREA` |
 | `#fff3cd` | warning box of a small area in the profile |
 
 ## View Trend

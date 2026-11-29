@@ -185,8 +185,8 @@ test.describe("profile parts", () => {
     check(JSON.stringify(b.stock?.items.slice(-2)) === JSON.stringify(["note", "SH_SHARE"]) && fromQuarter.endsWith(` ${area.quarter}.`)
       && commonStart(one, fromQuarter) > commonStart(one, more),
     "Bezirk 213: Sozialwohnungen of the Stadtteil last, with the singular note: " + JSON.stringify([b.stock, one, more]));
-    check(JSON.stringify(b.land?.items) === JSON.stringify(["LAND_VALUE", "ROOF_FLAT", "GAP_AREA"]) && b.planning && b.planning.date === null,
-      "Bezirk 213: Boden holds the Bodenrichtwert, the flat roofs and the building gaps, Planung names no date: " + JSON.stringify([b.land, b.planning]));
+    check(JSON.stringify(b.land?.items) === JSON.stringify(["LAND_VALUE", "ROOF_FLAT"]) && b.planning && b.planning.date === null,
+      "Bezirk 213: Boden holds the Bodenrichtwert and the flat roofs, Planung names no date: " + JSON.stringify([b.land, b.planning]));
     const q = quarter.blocks;
     const gallusRent = await sectionDates(page, "rent", "Gallus", "quarter");
     check(JSON.stringify(q.rent?.items) === JSON.stringify(["HOU_RENTERS", "HOU_RENT"]) && q.rent.date === gallusRent && !gallusRent.includes(","),

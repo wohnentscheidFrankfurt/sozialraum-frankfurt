@@ -12,7 +12,7 @@ from pipeline.use_cases.candidates.catalog import CUSTOM_NOTE, TEMPLATES
 from pipeline.use_cases.election.catalog import ELECTION_DATE, ELECTION_LAYERS, T as ELECTION_TEXTS, shown_lists
 from pipeline.use_cases.land.catalog import T as LAND_TEXTS
 from pipeline.use_cases.ownership_cells.catalog import GROUP_DATIVE
-from pipeline.engine.datasets import (BUILDING_GAPS_OVERLAYS, CITY_VALUES, ELECTION_LISTS, FLAT_ROOFS_OVERLAYS,
+from pipeline.engine.datasets import (CITY_VALUES, ELECTION_LISTS, FLAT_ROOFS_OVERLAYS,
                                       INDICATORS_DISTRICTS,
                                       INDICATORS_QUARTERS,
                                       LAND_OVERLAYS, MAP_CATALOG, MONITORING_BY_DISTRICT, NEW_CONSTRUCTION_VIEW,
@@ -26,7 +26,7 @@ from pipeline.map.html.sources import read_web
 from pipeline.engine.steps import Context, Step
 
 # the datasets with visible texts, one file per language
-TEXT_DATASETS = (MAP_CATALOG, PROTECTION_OVERLAYS, FLAT_ROOFS_OVERLAYS, BUILDING_GAPS_OVERLAYS, OWNERSHIP_HISTORY_VIEW,
+TEXT_DATASETS = (MAP_CATALOG, PROTECTION_OVERLAYS, FLAT_ROOFS_OVERLAYS, OWNERSHIP_HISTORY_VIEW,
                  NEW_CONSTRUCTION_VIEW, RENT_BURDEN_VIEW)
 # the area tables are joined once, in German; another language takes the texts `*_SHARED` of its monitoring table
 SHARED_TEXTS = tuple(in_language(MONITORING_BY_DISTRICT, lang) for lang in LANGUAGES if lang != SOURCE_LANGUAGE)
@@ -72,7 +72,6 @@ def run(ctx: Context) -> None:
             "pending_plans": land["pending_plans"],
             "land_value": with_use_names(land["land_value"], LAND_TEXTS[lang]),
             "flat_roofs": s.read(in_language(FLAT_ROOFS_OVERLAYS, lang))["flat_roofs"],
-            "building_gaps": s.read(in_language(BUILDING_GAPS_OVERLAYS, lang))["building_gaps"],
             "grid_groups": grid["groups"],
             "grid_dative": GROUP_DATIVE[lang],  # the group names of the grid tooltip (web/js/04_overlays.js)
             "grid_cells": {"scale": grid["scale"], "rows": grid["rows"]},

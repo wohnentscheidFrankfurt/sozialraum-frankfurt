@@ -721,9 +721,7 @@ APP.openTab = function (name, { panel = true } = {}) {
 
 // One line; a tap or click opens the source list
 APP.footer = function () {
-  // a source with a page links its title (docs/design.md, Layouts)
-  const title = (q) => (q.url ? `<a href="${APP.escape(q.url)}" target="_blank" rel="noopener">${APP.escape(q.title)}</a>` : APP.escape(q.title));
-  const sources = APP.data.sources.map((q) => `${title(q)} (${APP.escape(q.as_of)}; ${APP.escape(q.license)})`).join(" · ");
+  const sources = APP.data.sources.map((q) => `${APP.escape(q.title)} (${APP.escape(q.as_of)}; ${APP.escape(q.license)})`).join(" · ");
   document.getElementById("footer").innerHTML = `<details><summary>${APP.escape(APP.t("footer", { created: APP.data.created }))}</summary><p>${sources}</p></details>`;
 };
 // Print the full source list, then restore the footer

@@ -124,18 +124,14 @@ def test_main_copies_snapshots_and_boris_pages_and_writes_their_rows(tmp_path, m
     lod2_asked = []
     monkeypatch.setattr(update_sources, "update_lod2", lambda refresh: lod2_asked.append(refresh) or [
         {"file": "hessen/lod2/p.csv.gz", "url": "https://x/lod2.zip", "fetched": "2026-11-10"}])
-    alkis_asked = []
-    monkeypatch.setattr(update_sources, "update_alkis", lambda refresh: alkis_asked.append(refresh) or [
-        {"file": "hessen/alkis/a.csv.gz", "url": "https://x/alkis.zip", "fetched": "2026-11-15"}])
     update_sources.main([])
-    assert lod2_asked == [False] and alkis_asked == [False]
+    assert lod2_asked == [False]
     assert [(n, round(x), round(y)) for n, x, y in asked] == [("43391012", 5, 5)]  # the inner point of the zone
     assert (sources / "city" / "planAS_a.gml").read_text() == "https://x/a"
     assert sorted(p.name for p in (sources / "hessen" / "boris").iterdir()) == ["boris_00.gml", "values_2026.csv"]
     rows = pd.read_csv(sources / "fetched.csv", dtype=str)
     assert rows[["file", "url"]].to_dict("records") == [
         {"file": "city/planAS_a.gml", "url": "https://x/a"},
-        {"file": "hessen/alkis/a.csv.gz", "url": "https://x/alkis.zip"},
         {"file": "hessen/boris/boris_00.gml", "url": "https://x/boris"},
         {"file": "hessen/boris/values_2026.csv", "url": "https://x/wms?BBOX={x0},{y0},{x1},{y1}"},
         {"file": "hessen/lod2/p.csv.gz", "url": "https://x/lod2.zip"},
@@ -183,73 +179,6 @@ def test_update_lod2_writes_the_extracts_with_the_same_bytes_on_a_rerun(tmp_path
     assert (sources / "lod2" / "parts.csv.gz").read_bytes() == first
     table = pd.read_csv(sources / "lod2" / "parts.csv.gz", dtype={"roof_type": str, "created": str})
     assert len(table) == 4 and table["building"].nunique() == 3
-
-
-def test_update_alkis_writes_the_extracts_with_the_same_bytes_on_a_rerun(tmp_path, monkeypatch):
-    import zipfile
-    from tests.shared.readers.test_nas import FIXTURE
-    cache, sources = tmp_path / "cache", tmp_path / "sources"
-    alkis = sources / "alkis"
-    values = {"LOD2_HOST": "https://h", "ALKIS_API": "https://h/alkis", "DOM_API": "https://h/dom",
-              "DGM_API": "https://h/dgm", "SOURCES": sources, "ALKIS_DIR": alkis,
-              "ALKIS_PARCELS_CSV": alkis / "p.csv.gz", "ALKIS_BUILDINGS_CSV": alkis / "b.csv.gz",
-              "ALKIS_LANDUSE_CSV": alkis / "l.csv.gz", "ALKIS_META_CSV": alkis / "meta.csv",
-              "BUILDING_GAPS_COVER_CSV": alkis / "cover.csv", "DOP_WMS": "https://w/ows", "DOP_CACHE": cache / "dop"}
-    for key in ("ALKIS", "DOM", "DGM"):
-        values[f"{key}_PACKAGE"] = cache / key.lower() / "pkg.zip"
-        values[f"{key}_LISTING"] = cache / key.lower() / "listing.json"
-    for name, value in values.items():
-        monkeypatch.setattr(config, name, value)
-    asked = []
-
-    def fake_download(url, target, refresh=False):
-        asked.append((url, refresh))
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if url.startswith("https://h/") and "/" not in url[len("https://h/"):]:
-            folder = url[len("https://h/"):]
-            # as the real answers: every folder lists its one file under "downloads" (type File); ALKIS and DGM1 also
-            # list a package "Alle Dateien …" (type Package, a ZIP holding the file's ZIP), DOM1 an empty "packages"
-            file = [{"downloadType": "File", "downloadLink": {"uri": f"/dc/{folder} ä.zip"}}]
-            package = [{"downloadType": "Package", "downloadLink": {"uri": f"/dc/PKT_{folder}.zip"}}]
-            answer = {"packages": [] if folder == "dom" else package, "downloads": file}
-            target.write_text(json.dumps({"searchresult": answer}))
-        elif "alkis" in url:
-            with zipfile.ZipFile(target, "w") as z:
-                z.write(FIXTURE, "frankfurt.xml")
-        else:
-            target.write_bytes(b"zip")
-        return True
-    seen = {}
-
-    def fake_candidates(parcels, buildings, landuse):
-        seen["files"] = [pd.read_csv(p, dtype=str).shape for p in (parcels, buildings, landuse)]
-        return ["gap"]
-
-    def fake_measure(gaps, dom, dgm, wms, cache_dir, refresh):
-        seen["measure"] = (gaps, dom, dgm, wms, cache_dir, refresh)
-        return pd.DataFrame([{"gml_id": "g1", "px": 9, "building": 0.0, "tree": 0.1, "green": 0.2, "open": 0.7,
-                              "nan_share": 0.0, "flight": "2025-08-19"}])
-    monkeypatch.setattr(update_sources, "download", fake_download)
-    monkeypatch.setattr(update_sources, "candidates_for_cover", fake_candidates)
-    monkeypatch.setattr(update_sources, "measure_cover", fake_measure)
-    rows = update_sources.update_alkis(True)
-    url = "https://h/dc/alkis%20%C3%A4.zip"
-    assert [a for a in asked if a[0].count("/") == 3] == [("https://h/alkis", True), ("https://h/dom", True),
-                                                          ("https://h/dgm", True)]
-    assert (url, True) in asked and ("https://h/dc/dom%20%C3%A4.zip", True) in asked
-    assert ("https://h/dc/dgm%20%C3%A4.zip", True) in asked and not [a for a in asked if "PKT_" in a[0]]
-    assert [(r["file"], r["url"]) for r in rows[:4]] == [(f"alkis/{n}", url) for n in
-                                                         ("p.csv.gz", "b.csv.gz", "l.csv.gz", "meta.csv")]
-    assert rows[4]["file"] == "alkis/cover.csv" and "https://w/ows" in rows[4]["url"]
-    assert (alkis / "meta.csv").read_text().splitlines() == [
-        "key,value", "portion_date,2026-11-04", "parcels,1", "buildings,1", "landuse,3", "cover_high_m,2.5",
-        "cover_ndvi_green,0.2"]  # the thresholds the cover file was measured with (the check compares them)
-    assert [shape[0] for shape in seen["files"]] == [1, 1, 3]
-    assert seen["measure"][1:] == (config.DOM_PACKAGE, config.DGM_PACKAGE, "https://w/ows", cache / "dop", True)
-    assert (alkis / "cover.csv").read_text().splitlines()[1] == "g1,9,0.0,0.1,0.2,0.7,0.0,2025-08-19"
-    first = {p.name: p.read_bytes() for p in alkis.iterdir()}
-    update_sources.update_alkis(False)
-    assert {p.name: p.read_bytes() for p in alkis.iterdir()} == first
 
 
 @pytest.mark.skipif(not (config.CACHE / "tables").is_dir(), reason="no cached answers in cache/tables/")

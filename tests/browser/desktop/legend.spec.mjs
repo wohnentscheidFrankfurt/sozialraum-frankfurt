@@ -157,12 +157,12 @@ test("texts 1.8-1.10: overlay key in the legend", async ({ mapPage: page, check 
     infos: document.querySelectorAll("#overlays .info-button").length,
     withFeatures: Object.entries(APP.overlays).filter(([, u]) => !u.empty).length,
     empty: Object.entries(APP.overlays).filter(([, u]) => u.empty).map(([n]) => n) }));
-  check(!empties.sidebar && empties.infos === 8 && empties.withFeatures === 8 && empties.empty.join() === "social_preservation_pending",
+  check(!empties.sidebar && empties.infos === 7 && empties.withFeatures === 7 && empties.empty.join() === "social_preservation_pending",
     "10 1.9: an overlay without features has no checkbox and no ⓘ: " + JSON.stringify(empties));
   await page.evaluate(() => { for (const [n, u] of Object.entries(APP.overlays)) u.on = !u.empty && n !== "flat_roofs"; APP.updateOverlays(); }); // the roofs are checked in flat-roofs.spec.mjs
   await zoomTo(13);
   const all13 = await keyRows();
-  const want13 = ["social_preservation", "townscape", "townscape_pending", "pending_plans", "land_value", "building_gaps"].map((k) => keys[k]);
+  const want13 = ["social_preservation", "townscape", "townscape_pending", "pending_plans", "land_value"].map((k) => keys[k]);
   check(want13.every(Boolean) && JSON.stringify(all13.slice(0, -1)) === JSON.stringify(want13) && (await zoomNote()).last,
     "10 1.8: all overlays on at zoom 13: " + JSON.stringify(all13));
   await zoomTo(15);

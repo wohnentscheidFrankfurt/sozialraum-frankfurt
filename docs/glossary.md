@@ -113,17 +113,6 @@ stay German (see "Stays German").
 | Abstandsfläche | `wall strip` (`wall_m2`, `WALL_GAP_M`) | Strip of 2.5 m in front of a wall more than 3 m higher than a low flat roof, within 1 m of it. It stays free, the rest of the roof counts. 2.5 m is the smallest Abstandsfläche of the Hessische Bauordnung, § 6 Abs. 5 Satz 4 (`flat_roofs`). |
 | leichtes Wohnmodul | `light module` | Housing module for a roof. The estimate takes half the counted roof, 25 m² per module (`ROOF_FLAT`). |
 | B-Plan im Verfahren | `pending_plan` | Development plan in procedure. |
-| Flurstück | `parcel` | A parcel of the ALKIS cadastre. A building gap is always a whole parcel. |
-| Flurstückskennzeichen | `kz` | Key of a parcel: Land, Gemarkung, Flur, Zähler, Nenner (`060499046003250030__`). The tooltip reads „Gemarkung 0499, Flur 46, Nr. 325/30“ (`kz_parts` in `sources.py` cuts the key, the text `kz` in `texts.de.yaml` writes it). |
-| Hauptgebäude | `main building` | An ALKIS building of at least 30 m² whose function is not minor (`MAIN_MIN_M2`). |
-| Nebengebäude | `minor building` | Garage, shed, Tiefgarage and the like (`MINOR_FUNCTIONS` in `building_gaps/sources.py`), or any building under 30 m². |
-| Baulücke | `building gap` (`gap`, `Gap`) | A parcel almost without a main building (at most 5 % of its area or 20 m²) that passes the geometry rule of `building_gaps` (300 m², 15 m wide, front, neighbour wall or 30 m front). It counts only after a hand verdict `counts`. |
-| Front | `front` (`front_m`) | Length of the parcel boundary within 1.5 m of a street, a way or a square, minus 2 × 1.5 m per connected piece. The tooltip says „<n> m an der Straße“. |
-| zwischen Nachbarhäusern (Häuserzeile) | `row` | Kind of a gap: at least 5 m of its boundary lie within 0.3 m of a neighbour main building. |
-| freistehend | `free` | Kind of a gap without a neighbour wall: its front is at least 30 m. |
-| offen (weder bebaut noch grün) | `open` | Cover class of a pixel: lower than 2.5 m above ground and not green (NDVI under 0.2). Sealed or bare land. The ⓘ says „weder bebaut noch grün“. |
-| Urteil | `verdict` (`counts`, `not`, `site`) | The hand verdict of a gap in `reference/building_gaps_reference.csv`. `site` means „Muss vor Ort geprüft werden“; it does not count. |
-| Eignung | `suitability` (`SUITABILITY`) | What the area of a gap could carry, named by the largest real example it reaches (300 to 5,400 m²). |
 | Mindestsicherung | `min_income` | Share of residents on minimum income support. |
 | Arbeitslosendichte | `unemployment` | Unemployed per resident aged 15 to 64. |
 | Benachteiligungsindex | `deprivation index` | Index of the monitoring; higher means more deprived. |
@@ -222,7 +211,6 @@ own sources.
 | Umfrage 2025 | `survey` | `LIF_RENT_BURDEN_RATIO`, `LIF_ATTACHMENT`, `LIF_RENT_BURDEN_INCOME_*` (tooltip lines) |
 | Bodenrichtwert, B-Plan im Verfahren | `land` | `LAND_VALUE`, `LAND_PENDING_PLAN` (topic Planung); overlays land value zones and pending plans |
 | Niedrige Flachdächer | `flat_roofs` | `ROOF_FLAT` (topic Boden); overlay of the roofs |
-| Baulücken | `building_gaps` | `GAP_AREA` (topic Boden); overlay of the drawn gaps |
 | Abdeckung mit Milieuschutz | `protection` | `PROT_SOCIAL` (topic Planung); overlays Milieuschutz and Ortsbild |
 | Wahl | `election` | `ELEC_*` |
 | Kandidaten | `candidates` | none; three templates |
@@ -254,7 +242,7 @@ New datasets. `<package>` is a use case.
 | `rent_burden_wage.csv` | One row per survey year, model person and contract: warm rent, gross and net wage, share, left, left without inflation; the wage example of Miete. |
 | `rent_burden_groups.csv` | One row per income group: share of the adult tenants, median burden, the four burden classes, cases; the bars of Miete. |
 | `rent_burden_view.json`, `rent_burden_checks.json` | Data and texts of Miete (payload key `rent_burden`); the checks of the view. |
-| `land_overlays.json`, `protection_overlays.json`, `flat_roofs_overlays.json`, `building_gaps_overlays.json` | Shapes of the overlays. |
+| `land_overlays.json`, `protection_overlays.json`, `flat_roofs_overlays.json` | Shapes of the overlays. |
 | `assembly_checks.json` | Population per district and Stadtteil and the ⓘ protocols. |
 
 Kept as working data: `ownership_cells`, `public_housing_quarters`, `land_value_cells`,
@@ -274,7 +262,7 @@ heading is `group` in the catalog; the browser keys on `section`. Headings stay 
 | Soziale Lage | `situation` | `SOC_MIN_INCOME`, `SOC_UNEMPLOYED`, `SOC_INDEX`, `LIF_ATTACHMENT` |
 | Miete | `rent` | `HOU_RENTERS`, `HOU_RENT`, `LIF_RENT_BURDEN_RATIO`, `LIF_RENT_BURDEN_INCOME_*` |
 | Wohnungsbestand | `stock` | `SH_SHARE`, `SH_COUNT`, `HOU_VACANT_*`, `HOU_PRE1919*`, `HOU_1949_1978*` |
-| Boden | `land` | `LAND_VALUE`, `ROOF_FLAT`, `GAP_AREA` |
+| Boden | `land` | `LAND_VALUE`, `ROOF_FLAT` |
 | Planung | `planning` | `PROT_SOCIAL`, `LAND_PENDING_PLAN`; in the profile the block of statutes and plans |
 | Wahl (profile: Wahl 2026) | `election` | `ELEC_*` |
 

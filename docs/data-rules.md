@@ -41,8 +41,7 @@ Cross-cutting rules for the numbers of the map. Formulas and the choices of one 
 - Prefer round assumptions that explain themselves („die Hälfte“, 25 m² for one module).
 - Without a source the map still states no cause of a trend.
   Examples: the survey shows the printed classes per survey area; the view Neubau states the numbers of its sources;
-  the module estimate of `ROOF_FLAT` follows two stated assumptions; the suitability line of a building gap names a
-  real example (see Hand verdicts).
+  the module estimate of `ROOF_FLAT` follows two stated assumptions.
 
 ### As-of dates
 
@@ -120,20 +119,6 @@ Cross-cutting rules for the numbers of the map. Formulas and the choices of one 
   party lists and the Mieteranteil.
   Why: the Monitoring publishes shares only, and share × residents would be an own count. Every voter casts several
   votes. A count of renters adds little.
-
-### Hand verdicts
-
-- A building gap (`building_gaps`) counts only with a hand verdict `counts` in `reference/building_gaps_reference.csv`.
-  Why: a rule alone finds schoolyards, gardens and new buildings, and one such case costs the whole layer.
-- Every candidate past the filters gets a verdict in the aerial image. A doubtful one gets `site` and does not count
-  until a visit. A verdict of a visit (`by=site`) wins over one of the image. A candidate without a verdict (after a
-  new delivery) is not drawn until judged; the check warns.
-- Only sealed or open land counts: Parkplatz, Hof, Lagerplatz, Brache. Green, tree canopy, squares, schoolyards,
-  playgrounds, ways and new buildings do not.
-- The minimum area is 300 m², a round number below the smallest Frankfurt example (312 m²).
-- The suitability of a gap is an own conclusion. It names the largest of five real examples whose plot area the gap
-  reaches (300, 365, 1,270, 2,000, 5,400 m²), with the number of the example. It is an illustration, not a plan: the
-  map knows no Bebauungsplan. Each example and its quote stand in `reference/building_gaps_examples.csv`.
 
 ### Areas, not persons
 
@@ -309,21 +294,6 @@ Cross-cutting rules for the numbers of the map. Formulas and the choices of one 
 | Roofs in no district | more than 5 | `WARN` |
 | Wall strip never larger than the roof, never below 0 | 0.01 m² | `FAIL` |
 | HBO synopsis still says 2.50 m („mindestens 2,50 m betragen“, § 6 Abs. 5 Satz 4) | sentence present | `FAIL` |
-
-- Building gaps (`building_gaps`):
-
-| Check | Threshold | Status |
-|---|---|---|
-| Portion date of the NAS delivery | 4.11.2026 | `FAIL` |
-| Three reference parcels read by hand in the raw NAS | Kennzeichen equal; geometry area within max(1 m², 0.5 %) of the official area | `FAIL` |
-| Cover row and a valid height pixel for every gap; cover thresholds in `alkis_meta.csv` equal `model.py`; most common flight | every gap; equal; 19.8.2025 | `FAIL` |
-| Pixels without height in a gap | more than 5 % | `WARN` |
-| Verdict rows: unknown verdict, reason or `by`, reason of the wrong side, „other“ without note, bad date, second row, Kennzeichen other than the gap's | any | `FAIL` |
-| Gap past the filters without a verdict; stale row | any | `WARN` |
-| Known cases of the user (`reference/building_gaps_known.csv`) | as expected | `FAIL` |
-| Funnel and area sums; districts and Stadtteile add up | 1 m² | `FAIL` |
-| Drawn gaps in no district | more than 5 | `WARN` |
-| Every suitability has its example; the text names its area, number and residents (where given) | equal | `FAIL` |
 
 - Districts under 1,000 residents in the grid or the Monitoring count neither in the population checks nor in the
   candidates.

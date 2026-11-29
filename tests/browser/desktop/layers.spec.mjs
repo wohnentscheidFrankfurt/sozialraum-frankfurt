@@ -217,7 +217,7 @@ test("ownership only per Stadtteil: no criterion, no count shown", async ({ mapP
 
 test("overlays: ⓘ, grid legend and the townscape tooltip over land value zones", async ({ mapPage: page, check, saveScreenshot }) => {
   await page.evaluate(() => { APP.setLevel("district"); APP.setIndicator("OWN_PUBLIC"); APP.openTab("city"); });
-  check(await page.evaluate(() => document.querySelectorAll("#overlays .info-button").length) === 8, "ⓘ on the 8 overlays with features");
+  check(await page.evaluate(() => document.querySelectorAll("#overlays .info-button").length) === 7, "ⓘ on the 7 overlays with features");
   check(await page.evaluate(() => { const b = document.querySelector('#overlays .info-button[data-info="overlay-land_value"]'); if (!b) return false;
     b.click(); const i = document.getElementById("info-overlay-land_value"), o = APP.data.overlays.land_value, label = Object.fromEntries(APP.PROTOCOL);
     return Boolean(i) && !i.hidden && o.source.includes("BORIS") && protocolText(i).startsWith(`${label.source}: ${o.source}`)

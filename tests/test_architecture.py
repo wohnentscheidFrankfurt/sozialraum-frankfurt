@@ -42,10 +42,6 @@ ROOT_FILES = {"__init__.py", "build.py", "config.py", "lock_texts.py", "update_s
 # update_sources.py runs by hand: it downloads and writes the extracts, nothing more
 UPDATE_SOURCES_IMPORTS = {"pipeline.config", "pipeline.engine.download", "pipeline.shared.zensus.sources",
                           "pipeline.shared.readers.citygml",  # the part rows of the LoD2 package
-                          "pipeline.shared.readers.nas",  # the ALKIS extracts (parcels, buildings, land use)
-                          # the geometry candidates and the cover classes of building gaps: they are measured here,
-                          # once, because the height model and the orthophoto (several GB) do not go into sources/
-                          "pipeline.use_cases.building_gaps.sources",
                           "pipeline.shared.readers.gml",  # the inner point of each BORIS zone
                           "pipeline.shared.readers.jsonstat"}  # the long CSV of each database table
 SHARED_PACKAGES = ("core", "readers", "zensus", "geography")
@@ -222,7 +218,7 @@ def test_migrated_modules_have_english_identifiers():
     assert not found, found
 
 
-def test_update_sources_imports_only_config_download_the_grid_extracts_four_readers_and_the_building_gaps_sources():
+def test_update_sources_imports_only_config_download_the_grid_extracts_three_readers():
     names = {name for name, _ in _pipeline_imports(PIPELINE / "update_sources.py", PIPELINE)}
     assert {n.rsplit(".", 1)[0] if n.rsplit(".", 1)[0] in UPDATE_SOURCES_IMPORTS else n for n in names} \
         <= UPDATE_SOURCES_IMPORTS, names
