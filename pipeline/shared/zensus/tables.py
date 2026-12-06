@@ -32,12 +32,12 @@ def _check_complete(values: dict[int, dict], keys: list[str], what: str, years=R
 
 
 def long_values(text: str, content: str, key: str, codes: dict[str, str], years=REFERENCE_DAYS.values(),
-                fixed: dict[str, str] | None = None) -> dict[int, dict[str, int]]:
-    """Counts of one content per year and name from a long CSV: name -> code of the column `key`; `fixed` holds the
-    codes of other columns (for example the total of the use). Stops on a missing code or year, a blank or a double
-    value."""
+                fixed: dict[str, str] | None = None, cast=int) -> dict[int, dict[str, int | float]]:
+    """Counts (or, with `cast=float`, values) of one content per year and name from a long CSV: name -> code of the
+    column `key`; `fixed` holds the codes of other columns (for example the total of the use). Stops on a missing code
+    or year, a blank or a double value."""
     by_code = {v: k for k, v in codes.items()}
-    out: dict[int, dict[str, int]] = {}
+    out: dict[int, dict[str, int | float]] = {}
     what = ""
     for r in _long_rows(text, content):
         what = f"table {r['table']}"
@@ -49,7 +49,7 @@ def long_values(text: str, content: str, key: str, codes: dict[str, str], years=
             raise ValueError(f"{what}: {year} {name} has no value")
         if name in out.setdefault(year, {}):
             raise ValueError(f"{what}: {year} {name} twice")
-        out[year][name] = int(float(r["value"]))
+        out[year][name] = cast(float(r["value"]))
     _check_complete(out, list(codes), what or "table", years)
     return out
 
@@ -168,3 +168,19 @@ def read_city_value(text: str, content: str, day: str = "2022-05-15") -> float:
     if len(rows) != 1:
         raise ValueError(f"content {content} on {day}: {len(rows)} rows, expected 1")
     return float(rows[0]["value"])
+
+
+# Tables 4000W-0006 (net rent per m²) and 4000W-2027 (rented dwellings by rent class) by ownership type, 2022
+RENTED_COUNT = "WHG005$QMU"
+
+
+def read_rent_by_owner(text: str) -> dict[str, float]:
+    """Average net rent per m² (€) per ownership type (CLASSES and 'total') in 2022 from table 4000W-0006. Stops on a
+    missing class or a blank value."""
+    return long_values(text, RENT_SQM, "GEBEG1", GEBEG1_CODES, years=[2022], cast=float)[2022]
+
+
+def read_rented_by_owner(text: str) -> dict[str, int]:
+    """Rented dwellings per ownership type (CLASSES and 'total') in 2022 from table 4000W-2027; only the rows of all
+    rent classes (WHGMT3 '%TOTAL%')."""
+    return long_values(text, RENTED_COUNT, "GEBEG1", GEBEG1_CODES, years=[2022], fixed={"WHGMT3": ALL})[2022]
