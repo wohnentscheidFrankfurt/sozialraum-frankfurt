@@ -40,3 +40,38 @@ for (const { level, id, tip, info } of LAYERS) {
     }
   });
 }
+
+// The chart of rents in the view Trend: the euro sign before the number („€12.75“), the English title, English tooltips
+test("Trend, rents: euros in English format", async ({ mapPage: page, check }) => {
+  await page.evaluate(() => APP.openView("history"));
+  await page.waitForFunction(() => document.querySelector("svg.rents text.value"), null, { timeout: 3000 }).catch(() => null);
+  const r = await page.evaluate(() => {
+    const svg = document.querySelector("svg.rents");
+    return { title: svg?.closest("figure").querySelector("h2").textContent, want: APP.data.history.charts.rents.title, value: svg?.querySelector("text.value")?.textContent,
+      tips: svg ? [...svg.querySelectorAll("[data-tip]")].map((e) => e.dataset.tip) : [], aria: svg?.getAttribute("aria-label") };
+  });
+  check(r.title && r.title === r.want && !/[äöüß]/.test(r.title), "English title: " + r.title);
+  check(r.value === "€12.75", "the value of the first bar reads €12.75: " + r.value);
+  check(r.tips.length === 8 && r.tips.every((t) => /€\d+\.\d\d per m² on average/.test(t) && !GERMAN_FORMAT.test(t)),
+    "English tooltips: " + JSON.stringify(r.tips));
+  check(r.aria && /€\d+\.\d\d/.test(r.aria) && !GERMAN_FORMAT.test(r.aria), "English aria label: " + r.aria);
+});
+
+// Wide layout of the view Trend: every row label of the rents and of the arrows lies inside its svg, also the two lines of
+// the public sector („Public sector (city," / „federal government, state)“)
+test("Trend, wide: row labels of the rents and the arrows inside their charts", async ({ mapPage: page, check }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.evaluate(() => APP.openView("history"));
+  await page.waitForFunction(() => document.querySelector("svg.rents text.row-label") && document.querySelector("svg.arrows text.row-label"),
+    null, { timeout: 3000 }).catch(() => null);
+  const r = await page.evaluate(() => Object.fromEntries(["rents", "arrows"].map((name) => {
+    const svg = document.querySelector(`svg.${name}`), vb = svg.viewBox.baseVal;
+    const labels = [...svg.querySelectorAll("text.row-label")].map((t) => { const b = t.getBBox(); return { text: t.textContent, x: b.x, right: b.x + b.width }; });
+    return [name, { width: vb.width, labels, outside: labels.filter((l) => l.x < 0 || l.right > vb.width) }];
+  })));
+  for (const name of ["rents", "arrows"]) {
+    check(r[name].labels.length === 10, `${name}: 10 name lines: ` + r[name].labels.map((l) => l.text).join(" | "));
+    check(r[name].outside.length === 0, `${name}: every row label inside the svg: ` + JSON.stringify(r[name].outside));
+  }
+  check(r.rents.labels.some((l) => l.text === "federal government, state)"), "the public sector breaks into two lines");
+});

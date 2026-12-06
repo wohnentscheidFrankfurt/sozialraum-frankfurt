@@ -1,11 +1,12 @@
 import pytest
 
 from pipeline import config
-from pipeline.shared.zensus.model import SIZES
+from pipeline.shared.zensus.model import CLASSES, SIZES
 from pipeline.shared.zensus.tables import (OWNER_RATE, RENT_SQM, VACANCY_RATE, read_4000w, read_buildings_by_decade,
                                            read_buildings_by_size, read_city_value, read_condo_use,
                                            read_dwellings_by_construction_year,
-                                           read_dwellings_by_size, read_dwellings_history, read_vacancy_4000w)
+                                           read_dwellings_by_size, read_dwellings_history, read_rent_by_owner,
+                                           read_rented_by_owner, read_vacancy_4000w)
 
 
 HEAD_2002 = "table;municipality;STAG;STAG_label;content;content_label;WHGNZ2;WHGNZ2_label;GEBEG1;GEBEG1_label;value;quality"
@@ -244,3 +245,41 @@ def test_read_city_value_stops_on_a_missing_or_double_row():
                                                  ("ZENSUS_4000W_0001", VACANCY_RATE, 3.1)])
 def test_real_tables_for_frankfurt(path, content, value):
     assert read_city_value(getattr(config, path).read_text(encoding="utf-8"), content) == value
+
+
+RENTS = [12.45, 11.43, 7.07, 7.88, 10.1, 11.2, 9.3, 8.4, 10.58]
+
+
+def _rent_table(skip=None, blank=None):
+    rows = ["table;municipality;STAG;STAG_label;content;content_label;GEBEG1;GEBEG1_label;value;quality"]
+    for code, v in zip(CLASS_CODES, RENTS):
+        if code != skip:
+            rows.append(f"4000W-0006;064120000000;2022-05-15;x;WHG012$QMU;;{code};x;{'' if code == blank else v};e")
+    return "\n".join(rows)
+
+
+def test_read_rent_by_owner():
+    rent = read_rent_by_owner(_rent_table())
+    assert rent == dict(zip([*CLASSES, "total"], RENTS))
+    assert rent["condo"] == 12.45 and rent["total"] == 10.58 and isinstance(rent["total"], float)
+
+
+def test_read_rent_by_owner_stops_on_missing_class():
+    with pytest.raises(ValueError, match=r"table 4000W-0006.*person"):
+        read_rent_by_owner(_rent_table(skip="EIG-PRIVAT"))
+
+
+def test_read_rent_by_owner_stops_on_blank_value():
+    with pytest.raises(ValueError, match=r"table 4000W-0006.*coop.*no value"):
+        read_rent_by_owner(_rent_table(blank="EIG-GENOSS"))
+
+
+def test_read_rented_by_owner_takes_only_the_total_of_the_rent_classes():
+    head = "table;municipality;STAG;STAG_label;content;content_label;GEBEG1;GEBEG1_label;WHGMT3;WHGMT3_label;value;quality"
+    rows = [head]
+    for i, code in enumerate(CLASS_CODES):
+        rows.append(f"4000W-2027;064120000000;2022-05-15;x;WHG005$QMU;;{code};x;MIETQM04B05;x;{5 + i}.0;e")
+        rows.append(f"4000W-2027;064120000000;2022-05-15;x;WHG005$QMU;;{code};x;%TOTAL%;x;{100 * (i + 1)}.0;e")
+    rented = read_rented_by_owner("\n".join(rows))
+    assert len(rented) == 9 and rented["condo"] == 100 and rented["total"] == 900
+    assert all(isinstance(v, int) for v in rented.values())

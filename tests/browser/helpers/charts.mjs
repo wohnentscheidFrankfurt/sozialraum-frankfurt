@@ -31,7 +31,7 @@ const trendLayout = (page) => page.evaluate(() => {
 });
 export const checkTrend = async (page, check, when) => {
   const t = await trendLayout(page);
-  check(!t.viewOverflow && t.charts.length === 4 && t.charts.every((c) => !c.overflow), `${when}: no chart overflows sideways ${JSON.stringify(t.charts.map((c) => c.overflow))}`);
+  check(!t.viewOverflow && t.charts.length === 5 && t.charts.every((c) => !c.overflow), `${when}: no chart overflows sideways ${JSON.stringify(t.charts.map((c) => c.overflow))}`);
   for (const c of t.charts) {
     check(c.outside.length === 0, `${when}: ${c.chart}: every label inside the window (${c.outside})`);
     check(c.small.length === 0, `${when}: ${c.chart}: no text below 11 px (${c.small})`);
@@ -41,7 +41,7 @@ export const checkTrend = async (page, check, when) => {
   // two years, each label the title of its sector (payload) and its share
   check(t.sectors.length === 4 && t.sectorTitles.length === 2 && t.sectorTitles.every((title) => t.sectors.filter((x) => x.startsWith(title + " ")).length === 2),
     `${when}: four sector labels (${t.sectors})`);
-  check(t.rowLabels === 9, `${when}: nine lines of group names in the arrows (${t.rowLabels})`);
+  check(t.rowLabels === 10, `${when}: ten lines of group names in the arrows (${t.rowLabels})`);
   check(t.arrows.length === 14 && t.arrows.every(Boolean), `${when}: every arrow shows its marks in the window (${t.arrows})`);
   check(t.inBar.length === 0, `${when}: numbers in bars stay in their bar (${t.inBar})`);
 };

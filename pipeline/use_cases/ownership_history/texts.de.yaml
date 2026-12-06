@@ -1,9 +1,9 @@
 # Texts of the view "Trend" (catalog.py, README). checks.py (check_history_headings, check_condo_rented) reads them and
 # checks every statement in them.
 
-# Groups of the charts „houses“ and „arrows“ (README). Keys are the ids of the groups.
+# Groups of the charts „houses“, „rents“ and „arrows“ (README). Keys are the ids of the groups.
 # "about" stands in every tooltip of the group, "example" only in the tooltips of 2022 and of the chart „arrows“:
-# Vonovia was called Deutsche Annington in 2011. "lines" breaks a long title in the chart „arrows“; joined with a
+# Vonovia was called Deutsche Annington in 2011. "lines" breaks a long title in the charts „arrows“ and „rents“; joined with a
 # space they give the title. The two company classes keep the names of the Zensus. Each name in an "example" has an
 # entry of EXAMPLES in catalog.py (or in ownership_shares), whose phrases the build finds in the source.
 groups:
@@ -17,6 +17,9 @@ groups:
     example: ""
   public:
     title: "Öffentlich (Kommune, Bund, Land)"
+    lines:
+      "1": "Öffentlich"
+      "2": "(Kommune, Bund, Land)"
     about: "Dazu gehören Stadt, Land und Bund mit ihren Unternehmen. Der Zensus zählte die Nassauische Heimstätte 2011 zum Land und 2022 zur Kommune. Deshalb fasst diese Ansicht Kommune, Bund und Land zusammen."
     example: "Z. B. ABG, Nassauische Heimstätte und Bundesanstalt für Immobilienaufgaben."
   housing_company:
@@ -51,7 +54,7 @@ sectors:
 
 sources:
   zensus_database:
-    title: "Zensusdatenbank, Tabellen 4000W-0001, 4000W-0004, 4000W-1008, 4000W-1011, 4000W-2013, 3000G-2001 und 3000G-2007 (Zensus 2011 und 2022, Gebietsstand 2022)"
+    title: "Zensusdatenbank, Tabellen 4000W-0001, 4000W-0004, 4000W-0006, 4000W-1008, 4000W-1011, 4000W-2013, 4000W-2027, 3000G-2001 und 3000G-2007 (Zensus 2011 und 2022, Gebietsstand 2022)"
     as_of: "{@core.z11_as_of} und {@core.z22_as_of}"
     license: "{@core.zensus_license}"
   other_examples:
@@ -75,14 +78,21 @@ phrases:
   sizes_title: "Jede dritte Wohnung großer Häuser gehört privaten Unternehmen"
   sizes_lead: "jede sechste"
   sizes_tip: "Zwei Drittel des Zuwachses"
+  rents_title: "Genossenschaften und öffentliche Hand sind am günstigsten"
+  rents_lead_community: "7 bis 8 €"
+  rents_lead_private: "11 bis 13 €"
   condo_rented: "meist vermietet"
 
-# Texts of the four charts in the order of the view (README). {large} and {total} are numbers, filled by model.py.
+# Texts of the five charts in the order of the view (README). {large} and {total} are numbers, filled by model.py.
 charts:
   houses:
     title: "{@phrases.houses_title}"
     lead: "2022 gehören ihnen {@phrases.houses_lead_buildings} und {@phrases.houses_lead_dwellings}."
     caveat: "Zur Gemeinschaft zählen die öffentliche Hand, Genossenschaften und Organisationen ohne Erwerbszweck."
+  rents:
+    title: "{@phrases.rents_title}"
+    lead: "Ein Quadratmeter kostet dort im Schnitt {@phrases.rents_lead_community}, bei Privaten {@phrases.rents_lead_private}."
+    caveat: "Gemeint ist die Nettokaltmiete aller laufenden Mietverträge 2022. Sie hängt auch von Baujahr, Lage und Förderung ab."
   decades:
     title: "{@phrases.decades_title}"
     lead: "{@phrases.decades_lead} zusätzlichen Häusern seit 2011 sind vor 2010 gebaut."

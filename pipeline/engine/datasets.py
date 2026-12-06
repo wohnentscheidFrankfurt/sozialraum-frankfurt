@@ -49,6 +49,7 @@ OWNERSHIP_SHARES_CHECKS = Dataset("ownership_shares_checks", kind="json")
 OWNERSHIP_HISTORY = Dataset("ownership_history", keys=("group",))
 OWNERSHIP_BY_SIZE = Dataset("ownership_by_size", keys=("group", "size"))
 COMPANY_BUILDINGS_BY_DECADE = Dataset("company_buildings_by_decade", keys=("decade", "key"))
+RENT_BY_OWNER = Dataset("rent_by_owner", keys=("group",))
 OWNERSHIP_HISTORY_VIEW = Dataset("ownership_history_view", kind="json")  # the view Trend, one file per language
 OWNERSHIP_HISTORY_CHECKS = Dataset("ownership_history_checks", kind="json")
 NEW_CONSTRUCTION = Dataset("new_construction", keys=("year",))

@@ -27,11 +27,13 @@ zensus/Zensus2022_3000G-2001_Frankfurt_2011_2022.csv,https://ergebnisse.zensus20
 zensus/Zensus2022_3000G-2007_Frankfurt_2011_2022.csv,https://ergebnisse.zensus2022.de/proxy/api/rest/tables/3000G-2007/data/3000G%20GEB001%20GEBEG1%20GEBWG2%20GEOGM4%20STAG,2026-11-01
 zensus/Zensus2022_4000W-0001_Frankfurt_2011_2022.csv,https://ergebnisse.zensus2022.de/proxy/api/rest/tables/4000W-0001/data/4000W%20GEOGM4%20STAG,2026-11-01
 zensus/Zensus2022_4000W-0004_Frankfurt.csv,https://ergebnisse.zensus2022.de/proxy/api/rest/tables/4000W-0004/data/4000W%20GEOGM4%20STAG,2026-11-01
+zensus/Zensus2022_4000W-0006_Frankfurt.csv,https://ergebnisse.zensus2022.de/proxy/api/rest/tables/4000W-0006/data/4000W%20GEBEG1%20GEOGM4%20STAG,2026-12-06
 zensus/Zensus2022_4000W-1008_Frankfurt_2011_2022.csv,https://ergebnisse.zensus2022.de/proxy/api/rest/tables/4000W-1008/data/4000W%20GEBBJ7%20GEOGM4%20STAG%20WHG002,2026-11-01
 zensus/Zensus2022_4000W-1011_Frankfurt_2011_2022.csv,https://ergebnisse.zensus2022.de/proxy/api/rest/tables/4000W-1011/data/4000W%20GEBEG1%20GEOGM4%20STAG%20WHG002,2026-11-01
 zensus/Zensus2022_4000W-2002_Frankfurt_2011_2022.csv,https://ergebnisse.zensus2022.de/proxy/api/rest/tables/4000W-2002/data/4000W%20GEBEG1%20GEOGM4%20STAG%20WHG002%20WHGNZ2,2026-11-01
 zensus/Zensus2022_4000W-2013_Frankfurt_2011_2022.csv,https://ergebnisse.zensus2022.de/proxy/api/rest/tables/4000W-2013/data/4000W%20GEBEG1%20GEBWG2%20GEOGM4%20STAG%20WHG002,2026-11-01
 zensus/Zensus2022_4000W-2013_Heizungsart_Frankfurt_2011_2022.csv,https://ergebnisse.zensus2022.de/proxy/api/rest/tables/4000W-2013/data/4000W%20GEBEG1%20GEOGM4%20HZGAT1%20STAG%20WHG002,2026-11-01
+zensus/Zensus2022_4000W-2027_Frankfurt.csv,https://ergebnisse.zensus2022.de/proxy/api/rest/tables/4000W-2027/data/4000W%20GEBEG1%20GEOGM4%20STAG%20WHG005%20WHGMT3,2026-12-06
 zensus/Zensus2022_5000H-1001_Frankfurt_2011_2022.csv,https://ergebnisse.zensus2022.de/proxy/api/rest/tables/5000H-1001/data/5000H%20GEOGM4%20HSH002%20HSHGR2%20STAG,2026-11-01
 zensus/Zensus2022_5000H-1005_Frankfurt_2011_2022.csv,https://ergebnisse.zensus2022.de/proxy/api/rest/tables/5000H-1005/data/5000H%20GEOGM4%20HSH002%20HSHTP1%20STAG,2026-11-01
 zensus/Zensus2022_5000H-2001_Frankfurt_2011_2022.csv,https://ergebnisse.zensus2022.de/proxy/api/rest/tables/5000H-2001/data/5000H%20GEOGM4%20HSH002%20HSHGR2%20HSHTP1%20STAG,2026-11-01

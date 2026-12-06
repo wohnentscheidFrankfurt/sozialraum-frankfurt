@@ -61,6 +61,9 @@ Cross-cutting rules for the numbers of the map. Formulas and the choices of one 
 - The module estimate in the ⓘ of `ROOF_FLAT` is a model value („~14.700 leichte Wohnmodule haben Platz“, rounded to
   hundreds) and stands in the ⓘ only.
   `ROOF_FLAT` itself is counted from the 3D building model (m² of low flat roofs).
+- The rent of the group „Öffentlich“ in the view Trend is a mean of two Zensus means (Kommune, Bund/Land), weighted by
+  counted rented dwellings. It counts as a calculation, not an estimate, and carries no „~“. The check „Rent by owner:
+  classes weighted by rented dwellings give the total“ guards the weighting.
 - An estimate starts with „~“. Tooltip and profile show no range at the value.
   Why: the order of magnitude holds; the reader finds the Unsicherheit in the ⓘ.
 - A Rechenbeispiel is a model person computed from published inputs, not a measured household. Every model value starts

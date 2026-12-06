@@ -6,10 +6,11 @@ from pipeline.shared.core.texts import LANGUAGES
 from pipeline.use_cases.ownership_history.catalog import CHARTS, PHRASES
 
 
-def check_class_sum(name: str, values: dict[str, int], tolerance: int = 10) -> Check:
+def check_class_sum(name: str, values: dict[str, int], tolerance: int = 10,
+                    prefix: str = "Ownership 2011–2022") -> Check:
     """The classes add up to the total; the Zensus anonymises every cell on its own."""
     parts = sum(v for k, v in values.items() if k != "total")
-    return check_tolerance(f"Ownership 2011–2022: classes add up to the total, {name}", parts, values["total"],
+    return check_tolerance(f"{prefix}: classes add up to the total, {name}", parts, values["total"],
                            absolute=tolerance)
 
 
@@ -22,7 +23,7 @@ def check_size_sums(name: str, values: dict[str, dict[str, int]], tolerance: int
 
 
 def check_history_headings(facts: dict, charts: dict, phrases: dict[str, str]) -> list[Check]:
-    """Every statement in the headings, lead lines and tooltips of the four charts must still hold
+    """Every statement in the headings, lead lines and tooltips of the four charts (houses, decades, arrows, sizes) must still hold
     (README). Each rule names the phrase it guards and where it stands;
     a text that no longer holds the phrase fails too, so the texts cannot change without their check.
     charts, phrases: CHARTS and PHRASES of one language."""
@@ -68,6 +69,50 @@ def check_history_headings(facts: dict, charts: dict, phrases: dict[str, str]) -
             out.append(Check(name, FAIL, f"the {field} of chart '{chart}' no longer says '{phrase}'; adjust text and check together"))
         else:
             out.append(Check(name, OK if holds else FAIL, text))
+    return out
+
+
+def check_rent_headings(facts: dict, charts: dict, phrases: dict[str, str]) -> list[Check]:
+    """Heading and lead line of the chart „rents“ must still hold (README). Each phrase must stand in its text, as in
+    check_history_headings. facts: rent_facts; charts, phrases: CHARTS and PHRASES of one language."""
+    p, two = phrases, facts["cheapest_two"]
+    lo, hi, plo, phi = (facts[k] for k in ("community_min", "community_max", "private_min", "private_max"))
+    rules = [
+        (f"Rent by owner: heading '{p['rents_title']}'", "title", p["rents_title"], sorted(two) == ["coop", "public"],
+         f"the two lowest rents are {' and '.join(two)}; they must be coop and public"),
+        (f"Rent by owner: lead line '{p['rents_lead_community']}'", "lead", p["rents_lead_community"],
+         round(lo) == 7 and round(hi) == 8, f"rent of coop and public: {lo:.2f} to {hi:.2f} €, must round to 7 and 8"),
+        (f"Rent by owner: lead line '{p['rents_lead_private']}'", "lead", p["rents_lead_private"],
+         round(plo) == 11 and round(phi) == 13,
+         f"rent of the four private groups: {plo:.2f} to {phi:.2f} €, must round to 11 and 13")]
+    out = []
+    for name, field, phrase, holds, text in rules:
+        if phrase not in charts["rents"][field]:
+            out.append(Check(name, FAIL, f"the {field} of chart 'rents' no longer says '{phrase}'; "
+                                         "adjust text and check together"))
+        else:
+            out.append(Check(name, OK if holds else FAIL, text))
+    return out
+
+
+def check_rent_total(rents: dict[str, float], rented: dict[str, int]) -> Check:
+    """The eight classes of 4000W-0006 weighted by rented dwellings (4000W-2027) give the total within 0.05 €. The
+    gap (10.606 against 10.58) comes from the weight: it counts dwellings, not floor area, and it includes the 3,556
+    rent-free dwellings, which have no rent (README)."""
+    classes = [k for k in rents if k != "total"]
+    weighted = sum(rents[k] * rented[k] for k in classes) / sum(rented[k] for k in classes)
+    return check_tolerance("Rent by owner: classes weighted by rented dwellings give the total", weighted,
+                           rents["total"], absolute=0.05)
+
+
+def rent_checks(rents: dict[str, float], rented: dict[str, int], city_rent: float, facts: dict) -> list[Check]:
+    """rents, rented: 4000W-0006 and 4000W-2027; city_rent: the total of 4000W-0004; facts: rent_facts."""
+    out = [check_rent_total(rents, rented),
+           check_tolerance("Rent by owner: 4000W-0006 total equals 4000W-0004", rents["total"], city_rent,
+                           absolute=0.01),
+           check_class_sum("rented dwellings", rented, prefix="Rent by owner")]
+    for lang in LANGUAGES:
+        out += check_rent_headings(facts, CHARTS[lang], PHRASES[lang])
     return out
 
 

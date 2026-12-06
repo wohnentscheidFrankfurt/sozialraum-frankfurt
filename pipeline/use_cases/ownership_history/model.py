@@ -7,7 +7,7 @@ import math
 import pandas as pd
 
 from pipeline.use_cases.ownership_history.catalog import (BAR_ORDER, CHARTS, COMPANY_TITLE, GROUP_TEXTS,
-                                                          HISTORY_SOURCE, SECTORS, SIZE_LABELS)
+                                                          HISTORY_SOURCE, SECTORS, SECTOR_GROUPS, SIZE_LABELS)
 from pipeline.shared.core.colours import contrast, line_on, text_on
 from pipeline.shared.core.indicator import fill
 from pipeline.shared.core.texts import Texts
@@ -91,7 +91,27 @@ def history_facts(groups: pd.DataFrame, decades: pd.DataFrame, sizes: pd.DataFra
             "share_before_2010": float(before / change.sum())} | extra
 
 
-def history_data(groups: pd.DataFrame, sizes: pd.DataFrame, decades: pd.DataFrame, t: Texts) -> dict:
+def rent_by_group(rents: dict[str, float], rented: dict[str, int]) -> pd.DataFrame:
+    """Average net rent per m² (4000W-0006) and rented dwellings (4000W-2027) per group of the view, plus the row "all"
+    (the totals). A group of several classes is the mean of its classes weighted by rented dwellings. Not rounded."""
+    rows = [{"group": g, "rent": rents[classes[0]] if len(classes) == 1
+             else sum(rents[k] * rented[k] for k in classes) / sum(rented[k] for k in classes),
+             "rented": sum(rented[k] for k in classes)} for g, classes in HISTORY_GROUPS.items()]
+    return pd.DataFrame(rows + [{"group": "all", "rent": rents["total"], "rented": rented["total"]}])
+
+
+def rent_facts(rents: pd.DataFrame) -> dict:
+    """The numbers behind the heading and the lead line of the chart „rents“ (README)."""
+    r = rents.set_index("group")["rent"]
+    groups = r.drop("all")
+    community, private = r[["coop", "public"]], r[SECTOR_GROUPS["private"]["groups"]]
+    return {"cheapest_two": list(groups.sort_values().index[:2]),
+            "community_min": float(community.min()), "community_max": float(community.max()),
+            "private_min": float(private.min()), "private_max": float(private.max()), "all": float(r["all"])}
+
+
+def history_data(groups: pd.DataFrame, sizes: pd.DataFrame, decades: pd.DataFrame, rents: pd.DataFrame,
+                 t: Texts) -> dict:
     """Data and texts of the view "Trend" (README) in the language of t. The view only draws: shares, colours of labels
     and lines, and the filled tooltip come finished. A share is in percent and not rounded; the base is the sum of the
     groups of the year."""
@@ -130,6 +150,8 @@ def history_data(groups: pd.DataFrame, sizes: pd.DataFrame, decades: pd.DataFram
     sizes_chart = {k: v for k, v in charts["sizes"].items() if k != "tip_large"} | {
         "tip_large_text": fill(charts["sizes"]["tip_large"],
                                {"large": t.number(int(large), 0), "total": t.number(int(growth), 0)})}
+    r = rents.set_index("group")
+    rows = r.drop("all").sort_values("rent", ascending=False, kind="stable")
     return {"groups": out_groups,
             "company": {"title": COMPANY_TITLE[lang], "values": per_year(lambda y: int(dw["company", y])),
                         "buildings": per_year(lambda y: int(bu["company", y]))},
@@ -141,4 +163,7 @@ def history_data(groups: pd.DataFrame, sizes: pd.DataFrame, decades: pd.DataFram
             "decades": [{"label": t[f"decade_labels.{d.loc[(k, years[0]), 'key']}"],
                          "first_year": int(d.loc[(k, years[0]), "first_year"]),
                          "values": {str(y): int(d.loc[(k, y), "buildings"]) for y in years}} for k in order],
+            "rents": {"all": {"rent": float(r.loc["all", "rent"]), "rented": int(r.loc["all", "rented"])},
+                      "rows": [{"id": k, "rent": float(v["rent"]), "rented": int(v["rented"])}
+                               for k, v in rows.iterrows()]},
             "source": HISTORY_SOURCE[lang], "charts": charts | {"sizes": sizes_chart}}
