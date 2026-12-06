@@ -39,8 +39,8 @@ def test_the_browser_app_genders_its_person_nouns():
 
 
 # docs/design.md, Direct links: the fragments a link may carry. A published link never changes, so this list is fixed.
-LINKS = ["karte", "trend", "trend/wem-gehoeren-die-wohnungen", "trend/wachstum-im-bestand", "trend/wer-waechst",
-         "trend/grosse-haeuser", "neubau", "neubau/gefoerderte-wohnungen", "neubau/wohnungen-und-mieten", "miete",
+LINKS = ["karte", "trend", "trend/wem-gehoeren-die-wohnungen", "trend/mieten-nach-eigentum", "trend/wachstum-im-bestand",
+         "trend/wer-waechst", "trend/grosse-haeuser", "neubau", "neubau/gefoerderte-wohnungen", "neubau/wohnungen-und-mieten", "miete",
          "miete/warmmiete-und-lohn", "miete/warmmiete-und-einkommen"]
 
 

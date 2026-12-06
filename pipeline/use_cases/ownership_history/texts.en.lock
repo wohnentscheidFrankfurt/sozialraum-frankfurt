@@ -8,6 +8,9 @@ charts.decades.title 5f4d18242a
 charts.houses.caveat 1fcac68fb2
 charts.houses.lead 2bb629c88b
 charts.houses.title 3923eded58
+charts.rents.caveat 60f9d0ce38
+charts.rents.lead 27edb76b98
+charts.rents.title 1cf53a530d
 charts.sizes.caveat da39a3ee5e
 charts.sizes.lead e6beaaca7c
 charts.sizes.tip_large 068e17f989
@@ -57,6 +60,9 @@ phrases.decades_title 5f4d18242a
 phrases.houses_lead_buildings e3cfa1d445
 phrases.houses_lead_dwellings 5b423b7f49
 phrases.houses_title 3923eded58
+phrases.rents_lead_community 372290cfe2
+phrases.rents_lead_private c8b7ed20ca
+phrases.rents_title 1cf53a530d
 phrases.sizes_lead 78c6c603e4
 phrases.sizes_tip d46905aad2
 phrases.sizes_title bf80728111
@@ -77,4 +83,4 @@ sources.other_examples.license 1ecf7242f2
 sources.other_examples.title 62777ef48b
 sources.zensus_database.as_of b39a6b7d99
 sources.zensus_database.license df027ca5bd
-sources.zensus_database.title 4b2b88406b
+sources.zensus_database.title cefa927db8

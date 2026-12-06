@@ -51,7 +51,7 @@ sectors:
 
 sources:
   zensus_database:
-    title: "Zensus database, tables 4000W-0001, 4000W-0004, 4000W-1008, 4000W-1011, 4000W-2013, 3000G-2001 and 3000G-2007 (Zensus 2011 and 2022, boundaries as of 2022)"
+    title: "Zensus database, tables 4000W-0001, 4000W-0004, 4000W-0006, 4000W-1008, 4000W-1011, 4000W-2013, 4000W-2027, 3000G-2001 and 3000G-2007 (Zensus 2011 and 2022, boundaries as of 2022)"
     as_of: "{@core.z11_as_of} and {@core.z22_as_of}"
     license: "{@core.zensus_license}"
   other_examples:
@@ -75,14 +75,21 @@ phrases:
   sizes_title: "Private companies own one in three dwellings in large buildings"
   sizes_lead: "one in six"
   sizes_tip: "Two thirds of the growth"
+  rents_title: "Housing cooperatives and the public sector charge the least"
+  rents_lead_community: "€7 to €8"
+  rents_lead_private: "€11 to €13"
   condo_rented: "mostly rented out"
 
-# Texts of the four charts in the order of the view (README). {large} and {total} are numbers, filled by model.py.
+# Texts of the five charts in the order of the view (README). {large} and {total} are numbers, filled by model.py.
 charts:
   houses:
     title: "{@phrases.houses_title}"
     lead: "In 2022 they own {@phrases.houses_lead_buildings} and {@phrases.houses_lead_dwellings}."
     caveat: "“Community” includes the public sector, housing cooperatives and non-profit organisations."
+  rents:
+    title: "{@phrases.rents_title}"
+    lead: "One square metre costs {@phrases.rents_lead_community} there on average, and {@phrases.rents_lead_private} with private owners."
+    caveat: "This is the rent without heating and service charges, for all current tenancies in 2022. Rent also depends on the age of the building, its location and subsidies."
   decades:
     title: "{@phrases.decades_title}"
     lead: "{@phrases.decades_lead} of the additional buildings since 2011 were built before 2010."

@@ -82,16 +82,20 @@ def test_the_public_group_says_why_the_view_joins_kommune_bund_and_land():
 
 def test_chart_texts():
     # pipeline/use_cases/ownership_history/README.md
-    assert list(CHARTS) == ["houses", "decades", "arrows", "sizes"]
+    assert list(CHARTS) == ["houses", "rents", "decades", "arrows", "sizes"]
+    assert list(catalog.CHART_FRAGMENTS) == list(CHARTS)
+    assert all(CHARTS["rents"][k] for k in ("title", "link", "lead", "caveat"))
+    assert CHARTS["rents"]["link"] == "mieten-nach-eigentum"
     # every heading names the companies as private: ABG is a company too (docs/data-rules.md, Groups)
-    assert all("rivat" in c["title"] for c in CHARTS.values())
+    # except „rents“: its heading names the cooperatives and the public sector (user decision)
+    assert all("rivat" in c["title"] for k, c in CHARTS.items() if k != "rents")
     assert all(len(c["title"]) <= 61 for c in CHARTS.values())
 
 
 def test_every_chart_has_its_link():
     """docs/design.md, Direct links: a link names the question of the chart and never changes once published."""
-    assert [c["link"] for c in CHARTS.values()] == ["wem-gehoeren-die-wohnungen", "wachstum-im-bestand",
-                                                    "wer-waechst", "grosse-haeuser"]
+    assert [c["link"] for c in CHARTS.values()] == ["wem-gehoeren-die-wohnungen", "mieten-nach-eigentum",
+                                                    "wachstum-im-bestand", "wer-waechst", "grosse-haeuser"]
 
 
 def test_size_labels():

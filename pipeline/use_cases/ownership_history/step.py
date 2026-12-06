@@ -7,11 +7,12 @@ from pipeline.shared.core.texts import LANGUAGES
 from pipeline.use_cases.ownership_history.catalog import EXAMPLES, GROUP_TEXTS, PHRASES, T
 from pipeline.use_cases.ownership_history.checks import check_condo_rented, history_checks
 from pipeline.use_cases.ownership_history.model import (by_size, company_buildings_by_decade, history_data,
-                                                        history_facts, history_groups)
+                                                        history_facts, history_groups, rent_by_group)
 from pipeline.shared.readers.html import example_texts
 from pipeline.engine.steps import Context, Step, write_checks
 from pipeline.shared.zensus.tables import (read_4000w, read_buildings_by_decade, read_buildings_by_size, read_condo_use,
-                                           read_dwellings_by_size, read_dwellings_history)
+                                           read_dwellings_by_size, read_dwellings_history, read_rent_by_owner,
+                                           read_rented_by_owner)
 
 
 def run(ctx: Context) -> None:
@@ -34,8 +35,10 @@ def run(ctx: Context) -> None:
             f"{100 * f['company_large_share_2022']:.1f} % (2022); {f['company_large_growth']} of "
             f"{f['company_dwelling_growth']} additional dwellings ({100 * f['large_growth_share']:.0f} %); "
             f"company buildings built before 2010: {100 * f['share_before_2010']:.0f} % of the growth")
+    rents = rent_by_group(read_rent_by_owner(c.ZENSUS_4000W_0006.read_text(encoding="utf-8")),
+                          read_rented_by_owner(c.ZENSUS_4000W_2027.read_text(encoding="utf-8")))
     for lang in LANGUAGES:
-        ctx.store.write(in_language(OWNERSHIP_HISTORY_VIEW, lang), history_data(groups, sizes, decades, T[lang]))
+        ctx.store.write(in_language(OWNERSHIP_HISTORY_VIEW, lang), history_data(groups, sizes, decades, rents, T[lang]))
     text_4000w = c.ZENSUS_4000W.read_text(encoding="utf-8-sig")
     table = read_4000w(text_4000w)
     condo_use = read_condo_use(text_4000w)

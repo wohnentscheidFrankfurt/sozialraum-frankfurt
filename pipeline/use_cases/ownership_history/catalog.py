@@ -76,12 +76,12 @@ HISTORY_SOURCE: dict[str, str] = per_language(lambda t: t["history_source"], T)
 PHRASES: dict[str, dict[str, str]] = per_language(lambda t: t.tree("phrases"), T)
 # „link“ names the question of a chart in the fragment of a direct link (docs/design.md, Direct links); once
 # published it never changes. The order is the order of the view (README).
-CHART_FRAGMENTS = {"houses": "wem-gehoeren-die-wohnungen", "decades": "wachstum-im-bestand", "arrows": "wer-waechst",
-               "sizes": "grosse-haeuser"}
+CHART_FRAGMENTS = {"houses": "wem-gehoeren-die-wohnungen", "rents": "mieten-nach-eigentum",
+                   "decades": "wachstum-im-bestand", "arrows": "wer-waechst", "sizes": "grosse-haeuser"}
 
 
 def _charts(t: Texts) -> dict[str, dict]:
-    """Texts of the four charts: title, link, then the texts of the language file in their order."""
+    """Texts of the five charts: title, link, then the texts of the language file in their order."""
     out = {}
     for k, link in CHART_FRAGMENTS.items():
         texts = t.tree(f"charts.{k}")

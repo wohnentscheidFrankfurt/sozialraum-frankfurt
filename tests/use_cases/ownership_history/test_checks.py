@@ -2,7 +2,9 @@ from pipeline.shared.core.checks import FAIL, OK
 from pipeline.shared.core.texts import LANGUAGES
 from pipeline.use_cases.ownership_history import catalog
 from pipeline.use_cases.ownership_history.checks import (check_class_sum, check_condo_rented, check_history_headings,
-                                                         check_size_sums, history_checks)
+                                                         check_rent_headings, check_rent_total, check_size_sums,
+                                                         history_checks, rent_checks)
+from pipeline.use_cases.ownership_history.model import rent_by_group, rent_facts
 
 # the German texts; the tests take each text from its constant
 CHARTS, GROUP_TEXTS, PHRASES = catalog.CHARTS["de"], catalog.GROUP_TEXTS["de"], catalog.PHRASES["de"]
@@ -151,3 +153,49 @@ def test_check_condo_rented():
     assert check_condo_rented(use | {2022: {"owner": 49000, "rented": 49000, "total": 98759}}, about, CONDO_RENTED).status == FAIL
     changed = check_condo_rented(use, about.replace(CONDO_RENTED, "X"), CONDO_RENTED)
     assert changed.status == FAIL and f"no longer says '{CONDO_RENTED}'" in changed.text
+
+
+RENT = {"condo": 12.45, "person": 11.43, "coop": 7.07, "municipal": 7.88, "housing_company": 11.01,
+        "other_company": 12.75, "state": 10.41, "nonprofit": 9.71, "total": 10.58}
+RENTED = {"condo": 53076, "person": 95359, "coop": 12764, "municipal": 68305, "housing_company": 55004,
+          "other_company": 17844, "state": 5372, "nonprofit": 5186, "total": 312915}
+
+
+def _rent_facts(**changed):
+    return rent_facts(rent_by_group(RENT | changed, RENTED))
+
+
+def _rent_failed(facts, charts=CHARTS):
+    return [c.name for c in check_rent_headings(facts, charts, PHRASES) if c.status == FAIL]
+
+
+def test_check_rent_headings_ok():
+    for lang in LANGUAGES:
+        checks = check_rent_headings(_rent_facts(), catalog.CHARTS[lang], catalog.PHRASES[lang])
+        assert len(checks) == 3 and all(c.status == OK for c in checks), [c.text for c in checks]
+        assert all(c.name.startswith("Rent by owner:") for c in checks)
+
+
+def test_check_rent_headings_fails():
+    assert len(_rent_failed(_rent_facts(nonprofit=6.50))) == 1  # heading: nonprofit is among the two lowest
+    assert len(_rent_failed(_rent_facts(coop=6.40))) == 1  # lead „7 bis 8 €“: coop rounds to 6
+    assert len(_rent_failed(_rent_facts(person=10.0, housing_company=10.2))) == 1  # lead „11 bis 13 €“
+
+
+def test_check_rent_headings_phrase_missing():
+    changed = CHARTS | {"rents": CHARTS["rents"] | {"lead": CHARTS["rents"]["lead"].replace("7 bis 8 €", "X")}}
+    checks = [c for c in check_rent_headings(_rent_facts(), changed, PHRASES) if c.status == FAIL]
+    assert len(checks) == 1 and "no longer says" in checks[0].text
+
+
+def test_check_rent_total():
+    assert check_rent_total(RENT, RENTED).status == OK  # 10.606 against 10.58
+    assert check_rent_total(RENT | {"total": 10.70}, RENTED).status == FAIL
+
+
+def test_rent_checks():
+    found = rent_checks(RENT, RENTED, 10.58, _rent_facts())
+    assert len(found) == 3 + 3 * len(LANGUAGES) and all(c.status == OK for c in found)
+    assert all(c.name.startswith("Rent by owner:") for c in found)
+    assert rent_checks(RENT, RENTED, 10.60, _rent_facts())[1].status == FAIL
+    assert rent_checks(RENT, RENTED | {"total": 312930}, 10.58, _rent_facts())[2].status == FAIL
