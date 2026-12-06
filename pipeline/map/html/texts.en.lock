@@ -95,6 +95,11 @@ ui.history.houses.previous_tip 3e4d5373ad
 ui.history.houses.sector_tip 56c61ff343
 ui.history.key_year c2ac441f01
 ui.history.pair_row 88d8c06694
+ui.history.rents.all 4bed910ae2
+ui.history.rents.all_tip cacc1f913a
+ui.history.rents.label ca48345942
+ui.history.rents.row 3722ec3da6
+ui.history.rents.tip 020bdc9a04
 ui.history.sizes.label e67f68f52d
 ui.history.sizes.tip 85c5029c61
 ui.info.as_of 726cea5bc1

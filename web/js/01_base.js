@@ -35,11 +35,11 @@ APP.attachUnit = function (text, unit) {
   if (APP.data.lang !== "de" && unit.startsWith("€")) return `€${text}${unit.slice(1)}`;
   return `${text} ${unit}`;
 };
-// A number and its "%" stay on one line: a no-break space between them (an iPhone SE broke "19 %").
+// A number and its "%" or "€" stay on one line: a no-break space between them (an iPhone SE broke "19 %").
 // It is tied to the number format of the language (APP.attachUnit, format_number in pipeline/shared/core/numbers.py):
-// German writes "19 %", so the space turns into a no-break space; English writes "19%" and "€1,200" with no space,
-// so nothing changes. A language with a space before another unit needs that unit here too.
-APP.keepUnits = (text) => text.replace(/(\d) %/g, "$1\u00a0%");
+// German writes "19 %" and "8 €", so the space turns into a no-break space; English writes "19%" and "€1,200" with no
+// space, so nothing changes. A language with a space before another unit needs that unit here too.
+APP.keepUnits = (text) => text.replace(/(\d) ([%€])/g, "$1\u00a0$2");
 // With the properties p of an area: a printed class shows as in the report ("64–70 %"; "29–29" as "29 %").
 // No range at an estimate (docs/texts.md, Numbers); the tilde comes from APP.valueText.
 APP.withUnit = function (id, value, p) {

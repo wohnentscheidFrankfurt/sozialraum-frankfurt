@@ -220,6 +220,13 @@ ui:
       previous: "2011 boundary"
       previous_tip: "2011 boundary: {sectors} of the dwellings."
       band_tip: "{group} {year}: {buildings} of the buildings, {dwellings} of the dwellings."
+    rents:
+      label: "Rent per m² in 2022, without heating and service charges: {rows}"
+      row: "{group} {rent}"
+      tip: "{group}: {rent} per m² on average ({count} rented dwellings, 2022)."
+      # the label at the top of the dashed line of all rented dwellings, and its tooltip
+      all: "all {rent}"
+      all_tip: "All rented dwellings: {rent} per m² on average."
     arrows:
       label: "Shares in 2011 and 2022: {groups}"
       # {what} is the row label (“Buildings”) and starts with a capital: it follows a full stop, not a comma

@@ -1,5 +1,5 @@
 "use strict";
-// View "Trend" (pipeline/use_cases/ownership_history/README.md): four charts of ownership as plain SVG
+// View "Trend" (pipeline/use_cases/ownership_history/README.md): five charts of ownership and rent as plain SVG
 const SVG_NS = "http://www.w3.org/2000/svg";
 APP.svgElement = function (tag, attrs, text) {
   const e = document.createElementNS(SVG_NS, tag);
@@ -137,7 +137,61 @@ APP.housesChart = function (h, W) {
   return wrap;
 };
 
-// Chart 3: per group a thin arrow (share of buildings) and a thick arrow (share of dwellings), 2011 to 2022.
+// The name of a group as row labels, one text per line of its name (g.lines, else the title); bold for the company
+// classes. Wide: right-aligned at x, the lines centred on y. Narrow: from the left edge, the first line just below y.
+APP.rowLabels = function (parent, g, narrow, x, y, style = "") {
+  const lines = g.lines || [g.title], bold = g.company ? "font-weight:700;" : "";
+  lines.forEach((line, k) => parent.append(APP.svgElement("text", { x: narrow ? 0 : x,
+    y: narrow ? y + 9 + k * 17 : y + (k - (lines.length - 1) / 2) * 17,
+    dy: "0.35em", "text-anchor": narrow ? "start" : "end", class: "row-label", style: bold + style }, line)));
+};
+
+// Chart 2: net rent per m² 2022 per group, a bar in the colour of the group, in the order of the payload (highest rent
+// first), the value at the end of each bar and a dashed line at the rent of all rented dwellings, labelled at its top.
+// The scale runs from 0 to the next even number above the largest rent. Narrow (APP.layoutHistory): the name of the
+// group stands above its bar, the bars take the width less the room of the values.
+// Not APP.rentsChart: that name belongs to the view Neubau (08_new_construction.js).
+APP.ownerRentsChart = function (h, W) {
+  const narrow = W < APP.WIDE, x0 = narrow ? 0 : 262, width = narrow ? W - 64 : 470, bar = narrow ? 20 : 24, top = 26, rowH = 44;
+  const euro = (v) => APP.attachUnit(APP.format(v, 2), "€");
+  const rows = h.rents.rows.map((r) => ({ ...r, g: h.groups.find((g) => g.id === r.id) }));
+  const max = 2 * Math.floor(Math.max(...rows.map((r) => r.rent)) / 2) + 2;
+  const x = (v) => x0 + (width * v) / max;
+  // per row the top of its bar; narrow: the lines of the name above it
+  let next = top;
+  for (const r of rows) {
+    const n = (r.g.lines || [r.g.title]).length;
+    r.y = next;
+    r.barY = narrow ? next + n * 17 + 4 : next + (rowH - bar) / 2;
+    next = narrow ? r.barY + bar + 12 : next + rowH;
+  }
+  const H = next + 4, xa = x(h.rents.all.rent);
+  const svg = APP.svgElement("svg", { class: "rents", viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": APP.t("history.rents.label", { rows: rows.map((r) => APP.t("history.rents.row", { group: r.g.title, rent: euro(r.rent) })).join("; ") }) });
+  for (const r of rows) {
+    svg.append(APP.svgElement("rect", { x: x0, y: r.barY, width: x(r.rent) - x0, height: bar, fill: r.g.color,
+      "data-tip": APP.t("history.rents.tip", { group: r.g.title, rent: euro(r.rent), count: APP.format(r.rented, 0) }) + APP.groupNote(r.g, true) }));
+  }
+  // the line of all rented dwellings over the bars, with an invisible strip so that it is easy to hit
+  const all = APP.svgElement("g", { class: "rents-all", "data-tip": APP.t("history.rents.all_tip", { rent: euro(h.rents.all.rent) }) });
+  all.append(APP.svgElement("rect", { x: xa - 5, y: 0, width: 10, height: H, fill: "#000", "fill-opacity": 0 }),
+    APP.svgElement("line", { x1: xa, x2: xa, y1: top - 6, y2: H - 2, stroke: "#6b6b6b", "stroke-width": 1.5, "stroke-dasharray": "4 3" }),
+    APP.svgElement("text", { x: xa, y: top - 12, "text-anchor": "middle", style: "font-size:12px;fill:#6b6b6b" },
+      APP.t("history.rents.all", { rent: euro(h.rents.all.rent) })));
+  svg.append(all);
+  // names and values above the line: a white edge breaks the line where it crosses them
+  const halo = "paint-order:stroke;stroke:#fff;stroke-width:8px;stroke-linejoin:round;";
+  for (const r of rows) {
+    APP.rowLabels(svg, r.g, narrow, x0 - 14, narrow ? r.y : r.barY + bar / 2, halo);
+    svg.append(APP.svgElement("text", { x: x(r.rent) + 6, y: r.barY + bar / 2, dy: "0.35em", class: "value",
+      style: (r.g.company ? "font-weight:700;" : "") + halo }, euro(r.rent)));
+  }
+  const wrap = document.createElement("div");
+  wrap.append(svg);
+  return wrap;
+};
+
+// Chart 4: per group a thin arrow (share of buildings) and a thick arrow (share of dwellings), 2011 to 2022.
 // Narrow (APP.layoutHistory): the name of the group stands above its arrows, the axis takes the full width.
 APP.arrowsChart = function (h, W) {
   const narrow = W < APP.WIDE, x0 = narrow ? 14 : 262, width = narrow ? W - 32 : 470, max = 70, top = 6;
@@ -183,9 +237,7 @@ APP.arrowsChart = function (h, W) {
   };
   groups.forEach((g, i) => {
     const { y, lines } = rows[i], bold = g.company ? "font-weight:700;" : "", ya = narrow ? y + lines.length * 17 + 10 : y + 12;
-    lines.forEach((line, k) => svg.append(APP.svgElement("text", { x: narrow ? 0 : x0 - 14,
-      y: narrow ? y + 9 + k * 17 : y + 22 + (k - (lines.length - 1) / 2) * 17,
-      dy: "0.35em", "text-anchor": narrow ? "start" : "end", class: "row-label", style: bold }, line)));
+    APP.rowLabels(svg, g, narrow, x0 - 14, narrow ? y : y + 22);
     const b22 = g.share.buildings["2022"], d22 = g.share.values["2022"];
     arrow(g, "buildings", APP.t("history.buildings"), ya, "#9a9a9a", 1.5, APP.share(b22), "fill:#6b6b6b;font-size:12px");
     arrow(g, "values", APP.t("history.dwellings"), ya + 20, g.line_color, 4,
@@ -223,7 +275,7 @@ APP.pairBars = function (rows, cls, ariaLabel, W, unit, labelW = 130) {
   return wrap;
 };
 
-// Chart 4: dwellings of private companies by size of the building
+// Chart 5: dwellings of private companies by size of the building
 APP.sizesChart = function (h, W) {
   const company = h.company;
   const rows = h.sizes.map((s) => ({ label: s.label, values: s.company, tips: Object.fromEntries(["2011", "2022"].map((y) => {
@@ -238,7 +290,7 @@ APP.sizesChart = function (h, W) {
     W, APP.t("history.dwellings"));
 };
 
-// Chart 2: company buildings by year of construction
+// Chart 3: company buildings by year of construction
 APP.decadesChart = function (h, W) {
   const company = h.company;
   const rows = h.decades.map((d) => {
@@ -296,7 +348,7 @@ APP.drawHistory = function () {
   const h = APP.data.history, view = document.getElementById("view-history");
   const inner = document.createElement("div");
   inner.className = "history";
-  APP.historyCharts = [[h.charts.houses, APP.housesChart], [h.charts.decades, APP.decadesChart],
+  APP.historyCharts = [[h.charts.houses, APP.housesChart], [h.charts.rents, APP.ownerRentsChart], [h.charts.decades, APP.decadesChart],
     [h.charts.arrows, APP.arrowsChart], [h.charts.sizes, APP.sizesChart]].map(([texts, draw]) => {
     const body = document.createElement("div");
     inner.append(APP.chartFigure(texts, body, "history"));

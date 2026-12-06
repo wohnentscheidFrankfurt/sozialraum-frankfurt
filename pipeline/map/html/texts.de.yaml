@@ -220,6 +220,13 @@ ui:
       previous: "Grenze 2011"
       previous_tip: "Grenze 2011: {sectors} der Wohnungen."
       band_tip: "{group} {year}: {buildings} der Häuser, {dwellings} der Wohnungen."
+    rents:
+      label: "Nettokaltmiete pro m² 2022: {rows}"
+      row: "{group} {rent}"
+      tip: "{group}: im Schnitt {rent} pro m² ({count} Mietwohnungen, 2022)."
+      # the label at the top of the dashed line of all rented dwellings, and its tooltip
+      all: "alle {rent}"
+      all_tip: "Alle Mietwohnungen: im Schnitt {rent} pro m²."
     arrows:
       label: "Anteile 2011 und 2022: {groups}"
       tip: "{group}, {what}: {from} → {to} ({change}); Anteil {share_from} → {share_to}."

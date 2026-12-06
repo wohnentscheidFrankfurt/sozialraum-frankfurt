@@ -9,7 +9,7 @@ import { drawnRentBurden, openRentBurden, rentTipText, rgb } from "../helpers/vi
 
 const VIEW = "#view-rent-burden";
 const payload = (page) => page.evaluate(() => APP.data.rent_burden);
-// a text as the page shows it: a number and its % keep together (APP.keepUnits), a space that does not break
+// a text as the page shows it: a number and its % or € keep together (APP.keepUnits), a space that does not break
 const plain = (text) => text.replace(/ /g, " ");
 // the wage bars as drawn: per row its tooltip, frame, red block, number in the block, what is left and the sub line
 const wageDrawn = (page) => page.evaluate((view) => {
@@ -52,7 +52,7 @@ test("the switch opens the view Miete: two figures, two drawings", async ({ mapP
     mainHidden: document.querySelector("main").hidden, others: ["view-history", "view-new-construction"].map((id) => document.getElementById(id).hidden),
     shown: !document.querySelector(view).hidden, hash: location.hash, link: APP.viewLink("rent_burden"),
     pressed: [...document.querySelectorAll("#views button")].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.view),
-    figures: [...document.querySelectorAll(view + " figure")].map((f) => ({ id: f.id, title: f.querySelector("h2").textContent, lead: f.querySelector(".lead").textContent.replace(/ /g, " "),
+    figures: [...document.querySelectorAll(view + " figure")].map((f) => ({ id: f.id, title: f.querySelector("h2").textContent.replace(/ /g, " "), lead: f.querySelector(".lead").textContent.replace(/ /g, " "),
       info: f.querySelector(".lead .info-button")?.dataset.info, sources: [...f.querySelectorAll("p.source")].map((p) => p.textContent) })),
     svgs: [...document.querySelectorAll(view + " svg")].filter((s) => !s.classList.contains("swatch")).map((s) => s.getAttribute("class")),
     labels: [...document.querySelectorAll(view + " svg.wage, " + view + " svg.burden")].map((s) => [s.getAttribute("role"), s.getAttribute("aria-label")]),

@@ -31,7 +31,7 @@ const trendLayout = (page) => page.evaluate(() => {
 });
 export const checkTrend = async (page, check, when) => {
   const t = await trendLayout(page);
-  check(!t.viewOverflow && t.charts.length === 4 && t.charts.every((c) => !c.overflow), `${when}: no chart overflows sideways ${JSON.stringify(t.charts.map((c) => c.overflow))}`);
+  check(!t.viewOverflow && t.charts.length === 5 && t.charts.every((c) => !c.overflow), `${when}: no chart overflows sideways ${JSON.stringify(t.charts.map((c) => c.overflow))}`);
   for (const c of t.charts) {
     check(c.outside.length === 0, `${when}: ${c.chart}: every label inside the window (${c.outside})`);
     check(c.small.length === 0, `${when}: ${c.chart}: no text below 11 px (${c.small})`);
