@@ -17,6 +17,9 @@ groups:
     example: ""
   public:
     title: "Öffentlich (Kommune, Bund, Land)"
+    lines:
+      "1": "Öffentlich"
+      "2": "(Kommune, Bund, Land)"
     about: "Dazu gehören Stadt, Land und Bund mit ihren Unternehmen. Der Zensus zählte die Nassauische Heimstätte 2011 zum Land und 2022 zur Kommune. Deshalb fasst diese Ansicht Kommune, Bund und Land zusammen."
     example: "Z. B. ABG, Nassauische Heimstätte und Bundesanstalt für Immobilienaufgaben."
   housing_company:

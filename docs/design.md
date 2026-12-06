@@ -421,12 +421,13 @@ library. Texts and numbers come from Python (`pipeline/use_cases/ownership_histo
 - A thick arrow keeps 3:1 against white; a lighter group colour is darkened in its own hue (`line_on` in
   `pipeline/shared/core/colours.py`).
 - An arrow shorter than 14 px shows as circle and dot; the tooltip holds both values.
-- Text is 14 px, secondary labels 12 px. A number and its „%“ never break apart (`APP.keepUnits`).
+- Text is 14 px, secondary labels 12 px. A number and its „%“ or „€“ never break apart (`APP.keepUnits`).
 - One tooltip serves all charts. With a mouse it follows the pointer. On touch a tap shows it above the finger; a tap
   elsewhere or a scroll hides it. It shows the plain text of `data-tip`; the line charts of Neubau opt in to rows
   with a swatch (`APP.tipContent`).
 - Every tooltip of a group carries its description. Examples stand only in the tooltips of 2022 and of the arrows.
-- Invisible strips widen the hit area of thin arrows and of the sector labels. Numbers in bars catch no pointer.
+- Invisible strips widen the hit area of thin arrows, of the sector labels and of the line of all rents.
+  Numbers in bars catch no pointer.
 
 ### Sector boundary
 

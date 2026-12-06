@@ -123,7 +123,7 @@ The code and the tests are the truth. Where a rule is pinned by a test, the test
 - No tilde in legend classes, the CSV, candidate thresholds, histograms, „unter 10“, „unter 200“, „unsicher“ or
   „k. A.“. Printed survey classes („26–28 %“) are classes, not estimates, and carry none.
 - No range at a value. The Unsicherheit of the ⓘ says how far an estimate can be off.
-- German number format: „1.754“, „6,6 %“, a space before „%“. A number and its „%“ stay on one line
+- German number format: „1.754“, „6,6 %“, a space before „%“. A number and its „%“ or „€“ stay on one line
   (`APP.keepUnits`).
 - Dates read „15.3.2026“, without leading zeros. A date that several texts name stands once as a constant of its
   use case (`SH_AS_OF`, `BORIS_AS_OF`, `ELECTION_DAY`).

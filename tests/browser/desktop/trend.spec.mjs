@@ -174,7 +174,7 @@ test("chart 2, narrow: labels inside the chart and apart", async ({ mapPage: pag
       names: svg.querySelectorAll("text.row-label").length, values: svg.querySelectorAll("text.value").length,
       bars: bars.length, barsInside: bars.every((b) => b.x >= 0 && b.x + b.width <= vb.width) };
   });
-  check(r.width < 400 && r.names === 9 && r.values === 7 && r.bars === 7 && r.barsInside, "narrow: 9 name lines, 7 values, 7 bars: " + JSON.stringify(r));
+  check(r.width < 400 && r.names === 10 && r.values === 7 && r.bars === 7 && r.barsInside, "narrow: 10 name lines, 7 values, 7 bars: " + JSON.stringify(r));
   check(r.outside.length === 0, "narrow: every label inside the chart: " + JSON.stringify(r.outside));
   check(r.out.length === 0, "narrow: no two labels overlap: " + JSON.stringify(r.out));
   await saveScreenshot("history_rents_narrow", { element: page.locator("#trend-mieten-nach-eigentum") });
@@ -209,7 +209,7 @@ test("labels in bars and at the arrows: contrast, room, no overlap", async ({ ma
     want: APP.groupsInOrder(APP.data.history).flatMap((g) => g.lines || [g.title]),
     broken: APP.data.history.groups.filter((g) => g.company).every((g) => g.lines && g.lines.length === 2) }));
   const rowLabels = rows.shown;
-  check(rowLabels.length === 9 && rowLabels.every((l) => l.x >= 0) && rows.broken && JSON.stringify(rowLabels.map((l) => l.text)) === JSON.stringify(rows.want),
+  check(rowLabels.length === 10 && rowLabels.every((l) => l.x >= 0) && rows.broken && JSON.stringify(rowLabels.map((l) => l.text)) === JSON.stringify(rows.want),
     "arrow row labels inside the chart, two lines for the company classes: " + JSON.stringify(rowLabels));
   // a thick arrow keeps 3:1 against white (WCAG non-text contrast)
   const arrowContrast = await page.evaluate(() => {

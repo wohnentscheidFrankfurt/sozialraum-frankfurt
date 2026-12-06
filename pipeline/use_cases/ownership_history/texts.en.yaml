@@ -17,6 +17,9 @@ groups:
     example: ""
   public:
     title: "Public sector (city, federal government, state)"
+    lines:
+      "1": "Public sector (city,"
+      "2": "federal government, state)"
     about: "This includes the city, the state (Land) and the federal government (Bund), with their companies. The Zensus counted Nassauische Heimstätte as state-owned in 2011 and as municipal in 2022. This view therefore combines city, federal government and state."
     example: "For example, ABG, Nassauische Heimstätte and Bundesanstalt für Immobilienaufgaben."
   housing_company:

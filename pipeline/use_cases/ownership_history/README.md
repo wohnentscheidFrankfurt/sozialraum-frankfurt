@@ -38,7 +38,7 @@ as `history.source`. Every tooltip of a group describes it; the tooltips of 2022
    Below 600 px of room the charts are drawn at their width, row labels above the bars; in chart 1 the boundary
    bends below the dwellings to where both sector labels fit. So text keeps its size and nothing scrolls sideways. In
    headings,
-   lead lines and caveats a number and its „%“ stay on one line (`APP.keepUnits`, a no-break space).
+   lead lines and caveats a number and its „%“ or „€“ stay on one line (`APP.keepUnits`, a no-break space).
 5. Rents per owner group (chart 2, `rent_by_group` in `model.py`). Table 4000W-0006 gives the average net rent per m²
    of each Zensus class in 2022; table 4000W-2027 gives the rented dwellings per class. A group of one class takes the
    value of its class. „Öffentlich“ (Kommune and Bund oder Land) is the mean of its two classes weighted by their rented
@@ -66,7 +66,7 @@ helps readers who do not explore the map. Evidence: `research/2026-10-10-buildin
   document.
 
 ## Inputs
-Files in `sources/zensus/`: tables 4000W-1011, 4000W-2013, 3000G-2001, 3000G-2007, 4000W-2002, 4000W-0006
+No dataset. Files in `sources/zensus/`: tables 4000W-1011, 4000W-2013, 3000G-2001, 3000G-2007, 4000W-2002, 4000W-0006
 (net rent per m² by owner class), 4000W-2027 (rented dwellings by owner class) and 4000W-0004 (city total of the rent,
 for the check). The sources of the examples (`EXAMPLES` in `catalog.py`, paths in `pipeline/config.py`): the
 Wohnungsmarktbericht 2019/2020 (B 430/2022), BT-Drs. 19/7092, three pages of the Kooperation Frankfurt and an
@@ -91,9 +91,10 @@ of the view), `ownership_history_checks`. Each chart carries its `link` for a di
   „Rented“ is the Zensus class „Zu Wohnzwecken vermietet (auch mietfrei)“, so it includes rent-free use.
 - Every example stands with its passage in its source (`check_examples`, FAIL).
 - Rents (`rent_checks`, names „Rent by owner: …“, all FAIL on a broken statement): the eight classes of 4000W-0006
-  weighted by rented dwellings give its total within 0.05 € (10.606 against 10.58; the weight counts 3,556 rent-free
-  dwellings, which have no rent). The total equals the total of 4000W-0004. The rented dwellings of the eight classes
-  add up to their total (`check_class_sum`, tolerance 10).
+  weighted by rented dwellings give its total within 0.05 € (10.606 against 10.58; the gap comes from the weight: it
+  counts dwellings, not floor area, and it includes 3,556 rent-free dwellings, which have no rent).
+  The total equals the total of 4000W-0004. The rented dwellings of the eight classes add up to their total
+  (`check_class_sum`, tolerance 10).
 - The heading of chart 2 holds: coop and public are the two groups with the lowest rent. The lead lines hold: their
   rents round to 7 and 8 €, and the four private groups round to 11 and 13 €. Each phrase must stand in its text, in
   both languages (`check_rent_headings`).
@@ -101,7 +102,7 @@ of the view), `ownership_history_checks`. Each chart carries its `link` for a di
 ## Limits
 - A change of class may be a sale or only another classification; the data cannot tell.
 - The chart tooltips (`data-tip`) are built in the browser; no check of the build guards them. The browser check
-  tests the tooltips of the chart „houses“ and of one arrow.
+  tests the tooltips of the chart „houses“, of the rent bars, of the line of all rents and of one arrow.
 - Examples stand only in the tooltips of 2022 and of the arrows: in 2011 Vonovia was called Deutsche Annington.
 - An example shows that the owner exists in Frankfurt and belongs to the group. The Zensus class is self-reported;
   the GWH chose its class itself. The tooltips print no numbers of the examples. For Sahle Wohnen the Magistrat
@@ -114,8 +115,8 @@ of the view), `ownership_history_checks`. Each chart carries its `link` for a di
   (2) They are existing rents of all current tenancies, net of heating and service charges. They are no asking rents.
   (3) The rent also depends on building age, location and subsidies (social housing). The chart shows no cause.
   (4) The value is a mean, not a median; the Zensus gives no median per owner group. (5) „Öffentlich“ is our weighted
-  mean of two Zensus values. The weight counts rented dwellings including rent-free ones; for „Öffentlich“ that
-  changes nothing (5 rent-free dwellings).
+  mean of two Zensus values. The weight counts rented dwellings, not floor area, and includes rent-free ones; for
+  „Öffentlich“ the rent-free ones change nothing (5 rent-free dwellings).
 - In chart 4 the arrows of Privatpersonen (`#919191` after `line_on` in `pipeline/shared/core/colours.py`) and WEG
   (`#8c8c8c`) look almost alike. The row labels carry identity.
 - The source line stands once, so no chart has its own `source`. The keys of charts 3 and 5 name what they count:

@@ -15,6 +15,7 @@ and Bezirk.
 ## Trend
 
 The view Trend compares the owners of houses and dwellings in 2011 and 2022.
+It also shows the net rent per m² by owner group in 2022.
 
 <img src="docs/images/history.png" width="640"
   alt="The view Trend: owners of houses and dwellings, 2011 and 2022">

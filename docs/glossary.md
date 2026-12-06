@@ -84,7 +84,7 @@ stay German (see "Stays German").
 | Personen je Haushalt | `household` (`household_low`, `household_high`) | Persons in households divided by households, Melderegister, row `insgesamt` (`read_household_size`): 2017 to 2025 from 1.8446 (2025) to 1.8741 (2019). |
 | Index (2017 = 100) | `*_index` (`RENT_FROM`) | A value divided by the value of the base year, times 100. |
 | ohne Inflation | `*_real` | An index divided by the price index of its year, times 100. The prices become the line at 100. |
-| Nettokaltmiete | `rent` (`rent_by_group`, `RENT_SQM`) | Rent per m² without Betriebskosten and Heizkosten. The view „Trend“ shows the Zensus average 2022 per owner group (net rent). |
+| Nettokaltmiete | `rent` (`rent_by_group`, `RENT_SQM`) | Rent per m² without Betriebskosten and Heizkosten (net cold rent). The view „Trend“ shows the Zensus mean of 2022 per owner group. |
 | Warmmiete | `warm_rent` | Net cold rent plus Betriebskosten and Heizkosten, per month. The view „Miete“ sets it against the net wage of a model person and against the household income of tenants. |
 | Nettolohn | `net` | Gross monthly wage minus the employee contributions, Lohnsteuer and Soli; Steuerklasse I, no children, no church tax (`net` in `pipeline/use_cases/rent_burden/model.py`). |
 | Rechenbeispiel | `wage example` (`wage_table`, `WAGE_TEXTS`) | A model person computed from published inputs, not a measured household (`docs/data-rules.md`, Counted or estimated). Not the „Rechnung am Beispiel“ of an ⓘ (`calc_example`). |
