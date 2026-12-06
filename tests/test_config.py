@@ -26,7 +26,7 @@ def test_every_source_and_reference_file_of_the_config_exists():
 
 def test_every_database_extract_of_the_config_exists():
     tables = {**config.ZENSUS_TABLES, **config.REGIONAL_TABLES}
-    assert len(tables) == 18
+    assert len(tables) == 20
     assert not [str(p) for p in tables if not p.exists() or config.SOURCES not in p.parents]
 
 

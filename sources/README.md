@@ -51,6 +51,11 @@ date in `sources/fetched.csv`:
     (%).
   - Tabelle 4000W-0004 "Wohnungskennzahlen: Durchschnittliche Nettokaltmiete", 2022:
     Zensus2022_4000W-0004_Frankfurt.csv. Inhalt WHG012$QMU = €/m².
+  - Tabelle 4000W-0006 "Wohnungskennzahlen: Durchschnittliche Nettokaltmiete nach Eigentumsform des Gebäudes", 2022:
+    Zensus2022_4000W-0006_Frankfurt.csv. Inhalt WHG012$QMU = €/m².
+  - Tabelle 4000W-2027 "Wohnungen: Miete der Wohnung - Eigentumsform des Gebäudes", 2022:
+    Zensus2022_4000W-2027_Frankfurt.csv. Inhalt WHG005$QMU = vermietete Wohnungen in Gebäuden mit Wohnraum (Anzahl).
+    Wir lesen nur die Zeilen mit WHGMT3 = %TOTAL%.
   - Tabelle 1000A-0004 "Personenkennzahlen: Durchschnittliche Wohnfläche je Bewohner/-in", 2022:
     Zensus2022_1000A-0004_Frankfurt.csv. Inhalt PRS028$QMU = m².
 - Zensusdatenbank, Tabelle 4000W-2002 "Wohnungen: Art der Wohnungsnutzung - Eigentumsform des Gebäudes", Frankfurt,
