@@ -378,7 +378,9 @@ Mappings:
 - **J. View Trend** (`ownership_history`). Zensus database tables for Frankfurt, 2011 and 2022 on the territory of
   2022, no areas. `shared/zensus/tables.py` reads them. The step writes `ownership_history_view` with every share,
   colour and text finished. The payload key `history` carries it to `web/js/06_history.js`, which only draws. Each
-  chart carries its `link`, the slug of a direct link (`docs/design.md`, Direct links).
+  chart carries its `link`, the slug of a direct link (`docs/design.md`, Direct links). The rents per owner group
+  (2022) come from the tables 4000W-0006 (net rent per m²) and 4000W-2027 (rented dwellings as weight) and go to the
+  dataset `rent_by_owner`; the weighted mean of „Öffentlich“ is computed in `model.py`.
 - **K. View Neubau** (`new_construction`). Completions per year from the Regionaldatenbank and the HSL report,
   subsidised dwellings from reports and answers of the Magistrat. The stock on 31.12. from the Regionaldatenbank
   (2011–2024) and the HSL report F I 1 j/25 (2025). The population (Hauptwohnsitz) on 31.12. from the

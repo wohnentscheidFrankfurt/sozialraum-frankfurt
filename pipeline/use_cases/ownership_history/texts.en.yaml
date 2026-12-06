@@ -1,9 +1,9 @@
 # Texts of the view "Trend" (catalog.py, README). checks.py (check_history_headings, check_condo_rented) reads them and
 # checks every statement in them.
 
-# Groups of the charts “houses” and “arrows” (README). Keys are the ids of the groups.
+# Groups of the charts “houses”, “rents” and “arrows” (README). Keys are the ids of the groups.
 # "about" stands in every tooltip of the group, "example" only in the tooltips of 2022 and of the chart “arrows”:
-# Vonovia was called Deutsche Annington in 2011. "lines" breaks a long title in the chart “arrows”; joined with a
+# Vonovia was called Deutsche Annington in 2011. "lines" breaks a long title in the charts “arrows” and “rents”; joined with a
 # space they give the title. The two company classes keep the names of the Zensus. Each name in an "example" has an
 # entry of EXAMPLES in catalog.py (or in ownership_shares), whose phrases the build finds in the source.
 groups:

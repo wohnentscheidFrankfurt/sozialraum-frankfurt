@@ -1,11 +1,11 @@
 # ownership_history: „Trend“
 
 ## Shows
-No layer. The view „Trend“ with four charts: houses and dwellings per owner group with the sectors „Privat“ and
-„Gemeinschaft“, company houses by decade of construction, change 2011 to 2022 per owner group, dwellings of private
-companies by size of the house. Charts 1 and 3 show seven groups: the two company classes of the Zensus stay apart.
-One source line (`HISTORY_SOURCE`) stands once below the charts; it travels as `history.source`. Every tooltip of a
-group describes it; the tooltips of 2022 and of chart 3 also name examples.
+No layer. The view „Trend“ with five charts: houses and dwellings per owner group with the sectors „Privat“ and
+„Gemeinschaft“, average net rent per m² 2022 per owner group, company houses by decade of construction, change 2011 to
+2022 per owner group, dwellings of private companies by size of the house. Charts 1, 2 and 4 show seven groups: the two
+company classes of the Zensus stay apart. One source line (`HISTORY_SOURCE`) stands once below the charts; it travels
+as `history.source`. Every tooltip of a group describes it; the tooltips of 2022 and of chart 4 also name examples.
 
 ## Formula
 1. Groups of Zensus classes. „Öffentlich“ = Kommune + Bund oder Land in both years, because the Nassauische
@@ -39,7 +39,15 @@ group describes it; the tooltips of 2022 and of chart 3 also name examples.
    bends below the dwellings to where both sector labels fit. So text keeps its size and nothing scrolls sideways. In
    headings,
    lead lines and caveats a number and its „%“ stay on one line (`APP.keepUnits`, a no-break space).
-5. Headings have at most 61 characters: one finding as a full sentence with a verb, modelled on statistik.aktuell
+5. Rents per owner group (chart 2, `rent_by_group` in `model.py`). Table 4000W-0006 gives the average net rent per m²
+   of each Zensus class in 2022; table 4000W-2027 gives the rented dwellings per class. A group of one class takes the
+   value of its class. „Öffentlich“ (Kommune and Bund oder Land) is the mean of its two classes weighted by their rented
+   dwellings: (7.88 × 68,305 + 10.41 × 5,372) ÷ 73,677 = 8.06 €. The row „alle“ is the total of 4000W-0006 (10.58 €).
+   The bars are sorted by rent, highest first. The sectors stay together: the lowest private group lies above the
+   highest group of „Gemeinschaft“. The scale runs from 0 to the next even number above the largest rent. A dashed line
+   marks „alle“. Names and values carry a white edge, so the line does not cut through them. The facts behind heading
+   and lead lines come from `rent_facts`.
+6. Headings have at most 61 characters: one finding as a full sentence with a verb, modelled on statistik.aktuell
    11/2013.
 
 ## Why
@@ -51,13 +59,16 @@ helps readers who do not explore the map. Evidence: `research/2026-10-10-buildin
 - The two company classes stand apart, so each tooltip can name its own examples. Their sum stays for the lead lines.
 - Every company heading says „privat“: „Unternehmen“ alone also fits the ABG.
 - The sectors „Privat“ and „Gemeinschaft“ follow the RLS city profile. The page does not cite the RLS.
+- Readers who see who owns the dwellings also ask what tenants pay at each owner. Chart 2 answers with the Zensus
+  rents of 2022 and draws no conclusion beyond them.
 - The boundary line in chart 1 shows the shift of the sectors from 2011 to 2022 without a chart of its own.
 - Examples carry no numbers, because the dates of their sources differ (2014 to 2026). No example rests on a party
   document.
 
 ## Inputs
-No dataset. Files in `sources/zensus/`: tables 4000W-1011, 4000W-2013, 3000G-2001, 3000G-2007,
-4000W-2002. The sources of the examples (`EXAMPLES` in `catalog.py`, paths in `pipeline/config.py`): the
+Files in `sources/zensus/`: tables 4000W-1011, 4000W-2013, 3000G-2001, 3000G-2007, 4000W-2002, 4000W-0006
+(net rent per m² by owner class), 4000W-2027 (rented dwellings by owner class) and 4000W-0004 (city total of the rent,
+for the check). The sources of the examples (`EXAMPLES` in `catalog.py`, paths in `pipeline/config.py`): the
 Wohnungsmarktbericht 2019/2020 (B 430/2022), BT-Drs. 19/7092, three pages of the Kooperation Frankfurt and an
 interview in the efo-magazin. The examples of the companies come from `ownership_shares` (`EXAMPLES`). The exception
 is Sahle Wohnen, the third example of the housing companies: only the tooltips of this view name it. It has two
@@ -65,10 +76,11 @@ entries: the answer of the Magistrat F 677/2017 (owner of 915 subsidised dwellin
 „Geschäftsführung“ (family-run, active in Frankfurt).
 
 ## Output
-`ownership_history`, `ownership_by_size`, `company_buildings_by_decade`, `ownership_history_view` (data and texts
+`ownership_history`, `ownership_by_size`, `company_buildings_by_decade`, `rent_by_owner` (one row per group and the
+row „all“: rent and rented dwellings), `ownership_history_view` (data and texts
 of the view), `ownership_history_checks`. Each chart carries its `link` for a direct link
-(`docs/design.md`, Direct links): `wem-gehoeren-die-wohnungen`, `wachstum-im-bestand`, `wer-waechst`,
-`grosse-haeuser`.
+(`docs/design.md`, Direct links): `wem-gehoeren-die-wohnungen`, `mieten-nach-eigentum`, `wachstum-im-bestand`,
+`wer-waechst`, `grosse-haeuser`.
 
 ## Checks
 - The tables agree with each other per year (totals, sizes, classes).
@@ -78,6 +90,13 @@ of the view), `ownership_history_checks`. Each chart carries its `link` for a di
   are rented (table 4000W-2002: 61.7 % and 53.7 %; `check_condo_rented`). Owner-occupied: 36.6 % and 43.4 %.
   „Rented“ is the Zensus class „Zu Wohnzwecken vermietet (auch mietfrei)“, so it includes rent-free use.
 - Every example stands with its passage in its source (`check_examples`, FAIL).
+- Rents (`rent_checks`, names „Rent by owner: …“, all FAIL on a broken statement): the eight classes of 4000W-0006
+  weighted by rented dwellings give its total within 0.05 € (10.606 against 10.58; the weight counts 3,556 rent-free
+  dwellings, which have no rent). The total equals the total of 4000W-0004. The rented dwellings of the eight classes
+  add up to their total (`check_class_sum`, tolerance 10).
+- The heading of chart 2 holds: coop and public are the two groups with the lowest rent. The lead lines hold: their
+  rents round to 7 and 8 €, and the four private groups round to 11 and 13 €. Each phrase must stand in its text, in
+  both languages (`check_rent_headings`).
 
 ## Limits
 - A change of class may be a sale or only another classification; the data cannot tell.
@@ -91,9 +110,15 @@ of the view), `ownership_history_checks`. Each chart carries its `link` for a di
 - „Im Schnitt am größten“ holds for 2022 only. In 2011 the housing companies had 7.9 dwellings per building, below
   WEG (8.1) and the Organisationen ohne Erwerbszweck (8.6). „Verdoppelt“ holds for the sum of both company classes
   (+102 %); the other companies alone grew by 91 %.
-- In chart 3 the arrows of Privatpersonen (`#919191` after `line_on` in `pipeline/shared/core/colours.py`) and WEG
+- Rents (chart 2) have five limits. (1) Only 2022: the Zensus 2011 has no rents, so there is no year comparison.
+  (2) They are existing rents of all current tenancies, net of heating and service charges. They are no asking rents.
+  (3) The rent also depends on building age, location and subsidies (social housing). The chart shows no cause.
+  (4) The value is a mean, not a median; the Zensus gives no median per owner group. (5) „Öffentlich“ is our weighted
+  mean of two Zensus values. The weight counts rented dwellings including rent-free ones; for „Öffentlich“ that
+  changes nothing (5 rent-free dwellings).
+- In chart 4 the arrows of Privatpersonen (`#919191` after `line_on` in `pipeline/shared/core/colours.py`) and WEG
   (`#8c8c8c`) look almost alike. The row labels carry identity.
-- The source line stands once, so no chart has its own `source`. The keys of charts 2 and 4 name what they count:
+- The source line stands once, so no chart has its own `source`. The keys of charts 3 and 5 name what they count:
   „Häuser 2011/2022“ and „Wohnungen 2011/2022“. The display label „Baujahr vor 1919“ is lower case; the Zensus label
   stays in the data.
 - Descriptions and examples stand only in the tooltips. Screen readers get the numbers from the aria-labels, not the

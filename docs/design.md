@@ -70,6 +70,7 @@ The fragment never reaches the server and works under `file:` too.
 | `#karte/zoom=…&…` | view „Karte“ in the state of the link, see Map links |
 | `#trend` | view „Trend“, at the top |
 | `#trend/wem-gehoeren-die-wohnungen` | chart `houses` |
+| `#trend/mieten-nach-eigentum` | chart `rents` |
 | `#trend/wachstum-im-bestand` | chart `decades` |
 | `#trend/wer-waechst` | chart `arrows` |
 | `#trend/grosse-haeuser` | chart `sizes` |
@@ -398,13 +399,18 @@ The layout depends only on the window (`web/map.css`).
 
 ## View Trend
 
-`web/js/06_history.js`. Four charts of ownership 2011 and 2022, plain SVG without a chart library. Texts and numbers
-come from Python (`pipeline/use_cases/ownership_history/README.md`).
+`web/js/06_history.js`. Five charts of ownership 2011 and 2022 and of the rent 2022, plain SVG without a chart
+library. Texts and numbers come from Python (`pipeline/use_cases/ownership_history/README.md`).
 
 ### Charts
 
 - `houses`: per year a bar of buildings („Häuser“) above a bar of dwellings, joined by bands. The groups stand in bar
   order: the sector „Privat“ from the left, then „Gemeinschaft“.
+- `rents`: per group a horizontal bar in the group colour (`APP.ownerRentsChart`), highest rent first, the value
+  („12,75 €“) at the end of the bar. The scale runs from 0 to the next even number above the largest rent. A dashed
+  grey line (`#6b6b6b`) marks the rent of all rented dwellings and carries its label („alle 10,58 €“) at its top.
+  Names and values have a white edge, so the line does not cut through them. The names follow the rules of `arrows`
+  (`APP.rowLabels`): wide, right-aligned left of the bar in up to two lines; narrow, above the bar.
 - `decades` and `sizes`: bar pairs per class, 2011 light grey `#bdbdbd`, 2022 dark grey `#4d4d4d`. The key names the
   unit („Häuser 2011“).
 - `arrows`: per group a thin grey arrow for buildings and a thick arrow in the group colour for dwellings. Each runs
