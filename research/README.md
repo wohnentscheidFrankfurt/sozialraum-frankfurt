@@ -71,6 +71,7 @@ Findings that stay only for their data situation. None at present.
 | `2026-11-01-warm-rent-and-income.md` | English |
 | `2026-11-10-flat-roofs.md` | English |
 | `2026-11-15-building-gaps.md` | English |
+| `2026-12-08-rents-by-owner-and-asking-rents.md` | English |
 
 A finding can be turned into docx: `pandoc research/<name>.md -o <name>.docx`.
 

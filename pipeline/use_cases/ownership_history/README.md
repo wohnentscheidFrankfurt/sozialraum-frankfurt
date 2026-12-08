@@ -117,6 +117,8 @@ of the view), `ownership_history_checks`. Each chart carries its `link` for a di
   (4) The value is a mean, not a median; the Zensus gives no median per owner group. (5) „Öffentlich“ is our weighted
   mean of two Zensus values. The weight counts rented dwellings, not floor area, and includes rent-free ones; for
   „Öffentlich“ the rent-free ones change nothing (5 rent-free dwellings).
+  Asking rents of 2026 lie about 70 % above the Zensus mean. The order of the groups holds in newer sources, for new
+  contracts at least for public landlords: `research/2026-12-08-rents-by-owner-and-asking-rents.md`.
 - In chart 4 the arrows of Privatpersonen (`#919191` after `line_on` in `pipeline/shared/core/colours.py`) and WEG
   (`#8c8c8c`) look almost alike. The row labels carry identity.
 - The source line stands once, so no chart has its own `source`. The keys of charts 3 and 5 name what they count:
