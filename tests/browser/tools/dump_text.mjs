@@ -11,11 +11,11 @@ const [html, out] = process.argv.slice(2);
 const WORDS = {
   de: { layers: ["Mieteranteil", "Bodenrichtwert", "Stärkste Liste", "Sozialwohnungen"], quarters: "Stadtteile",
         districts: "Bezirke", public: "ABG und Nassauische Heimstätte", city: "Stadt", candidates: "Kandidaten",
-        help: "Hilfe", grid: "Eigentum je 100-m-Feld", trend: "Trend", new_construction: "Neubau",
+        help: "Hilfe", grid: "Eigentum je 100-m-Feld", trend: "Trend", new_construction: "Neubau", rent_burden: "Miete",
         only: " \\(nur (Stadtteile|Bezirke)\\)$", created: "Erstellt am \\d{1,2}\\.\\d{1,2}\\.\\d{4}", created_mask: "Erstellt am DATE" },
   en: { layers: ["Share of tenants", "Standard land value", "Strongest list", "Social housing"], quarters: "Districts",
         districts: "Sub-districts", public: "ABG and Nassauische Heimstätte", city: "City", candidates: "Candidates",
-        help: "Help", grid: "Ownership per 100 m grid square", trend: "Trend", new_construction: "New housing",
+        help: "Help", grid: "Ownership per 100 m grid square", trend: "Trend", new_construction: "New housing", rent_burden: "Rent",
         only: " \\((districts|sub-districts) only\\)$", created: "Created on \\d{1,2} [A-Z][a-z]+ \\d{4}", created_mask: "Created on DATE" },
 };
 const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -173,6 +173,14 @@ states.trend = await page.evaluate(() => {
 await page.evaluate((v) => [...document.querySelectorAll("header button")].find((b) => b.textContent.trim() === v).click(), W.new_construction);
 await frames();
 states.new_construction = await page.evaluate(() => {
+  const view = [...document.querySelectorAll("section")].find((s) => s.offsetParent !== null && s.querySelector("svg"));
+  return { text: view.innerText, tips: [...view.querySelectorAll("[data-tip]")].map((e) => e.getAttribute("data-tip")),
+           svgs: [...view.querySelectorAll("svg")].map((s) => s.outerHTML) };
+});
+// view „Miete“: the same, for the rents by owner group, the wage bars and the bars of tenants
+await page.evaluate((v) => [...document.querySelectorAll("header button")].find((b) => b.textContent.trim() === v).click(), W.rent_burden);
+await frames();
+states.rent_burden = await page.evaluate(() => {
   const view = [...document.querySelectorAll("section")].find((s) => s.offsetParent !== null && s.querySelector("svg"));
   return { text: view.innerText, tips: [...view.querySelectorAll("[data-tip]")].map((e) => e.getAttribute("data-tip")),
            svgs: [...view.querySelectorAll("svg")].map((s) => s.outerHTML) };

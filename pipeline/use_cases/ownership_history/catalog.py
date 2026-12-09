@@ -77,7 +77,8 @@ RENTS_SOURCE: dict[str, str] = per_language(lambda t: t["rents_source"], T)
 # Phrases of the headings, lead lines and tooltips that check_history_headings and check_condo_rented guard
 PHRASES: dict[str, dict[str, str]] = per_language(lambda t: t.tree("phrases"), T)
 # „link“ names the question of a chart in the fragment of a direct link (docs/design.md, Direct links); once
-# published it never changes. The order is the order of the view (README).
+# published it never changes. The order is the order of the charts in the README: Trend shows 1, 3, 4 and 5, the view
+# Miete chart 2 (the rents).
 CHART_FRAGMENTS = {"houses": "wem-gehoeren-die-wohnungen", "rents": "mieten-nach-eigentum",
                    "decades": "wachstum-im-bestand", "arrows": "wer-waechst", "sizes": "grosse-haeuser"}
 

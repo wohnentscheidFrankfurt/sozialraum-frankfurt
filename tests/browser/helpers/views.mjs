@@ -128,10 +128,10 @@ export const wantPaths = (c, s, xOf, yOf) => {
 export const near = (p, q) => Math.abs(p[0] - q[0]) < 0.01 && Math.abs(p[1] - q[1]) < 0.01;
 export const samePath = (p, q) => p.length === q.length && p.every((xy, k) => near(xy, q[k]));
 
-// Miete: the two drawings (the wage bars, the bars of tenants) drawn at the given width in units; 0: at their own width
-// in px
-export const drawnRentBurden = (page, units) => page.waitForFunction((u) => { const ss = [...document.querySelectorAll("#view-rent-burden svg.wage, #view-rent-burden svg.burden")];
-  return ss.length === 2 && ss.every((s) => Math.abs(s.viewBox.baseVal.width - (u || s.getBoundingClientRect().width)) < 1); }, units, { timeout: 3000 }).then(() => true, () => false);
+// Miete: the three drawings (the rents by owner group, the wage bars, the bars of tenants) drawn at the given width in
+// units; 0: at their own width in px
+export const drawnRentBurden = (page, units) => page.waitForFunction((u) => { const ss = [...document.querySelectorAll("#view-rent-burden svg.owner-rents, #view-rent-burden svg.wage, #view-rent-burden svg.burden")];
+  return ss.length === 3 && ss.every((s) => Math.abs(s.viewBox.baseVal.width - (u || s.getBoundingClientRect().width)) < 1); }, units, { timeout: 3000 }).then(() => true, () => false);
 
 // Miete: hover the element and read the tooltip of the view (null if hidden)
 export const rentTipText = async (page, locator) => {

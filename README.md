@@ -15,7 +15,6 @@ and Bezirk.
 ## Trend
 
 The view Trend compares the owners of houses and dwellings in 2011 and 2022.
-It also shows the net rent per m² by owner group in 2022.
 
 <img src="docs/images/history.png" width="640"
   alt="The view Trend: owners of houses and dwellings, 2011 and 2022">
@@ -30,7 +29,8 @@ them, one block sets the rents of new and older contracts against prices and wag
 
 ## Miete
 
-The view Miete sets the warm rent against what people earn. A worked example shows the share of the net wage that the
+The view Miete opens with the net rent per m² by owner group in 2022. Then it sets the warm rent against what people
+earn. A worked example shows the share of the net wage that the
 same flat costs at the Mindestlohn, at the median wage and at a high wage, for new and older contracts in 2025.
 Below it, the tenants of the survey Leben in Frankfurt 2024 and 2025 show their burden by household income.
 

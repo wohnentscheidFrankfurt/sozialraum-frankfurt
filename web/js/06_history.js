@@ -1,6 +1,7 @@
 "use strict";
-// View "Trend" (pipeline/use_cases/ownership_history/README.md): four charts of ownership as plain SVG. Its chart of
-// rents by owner group (APP.ownerRentsChart) stands in the view Miete.
+// View "Trend" (pipeline/use_cases/ownership_history/README.md): charts 1, 3, 4 and 5 of the use case, ownership as
+// plain SVG. Chart 2, the rents by owner group (APP.ownerRentsChart), stands in the view Miete. The numbers of the
+// charts are those of the README.
 const SVG_NS = "http://www.w3.org/2000/svg";
 APP.svgElement = function (tag, attrs, text) {
   const e = document.createElementNS(SVG_NS, tag);
@@ -147,14 +148,15 @@ APP.rowLabels = function (parent, g, narrow, x, y, style = "") {
     dy: "0.35em", "text-anchor": narrow ? "start" : "end", class: "row-label", style: bold + style }, line)));
 };
 
-// The rents by owner group, the first figure of the view Miete (APP.drawRentBurden): net rent per m² 2022 per group of
+// Chart 2, the rents by owner group, the first figure of the view Miete (APP.drawRentBurden): net rent per m² 2022 per group of
 // the view Trend (h = APP.data.history), a bar in the colour of the group, in the order of the payload (highest rent
 // first), the value at the end of each bar and a dashed line at the rent of all rented dwellings, labelled at its top.
-// The scale runs from 0 to the next even number above the largest rent. W as in APP.layoutHistory; narrow: the name of
-// the group stands above its bar, the bars take the width less the room of the values.
+// The scale runs from 0 to the next even number above the largest rent. W: 760 units or the room in px, as the view
+// Miete gives it (APP.layoutRentBurden); narrow (below 760): the name of the group stands above its bar, the bars take
+// the width less the room of the values.
 // Not APP.rentsChart: that name belongs to the view Neubau (08_new_construction.js).
 APP.ownerRentsChart = function (h, W) {
-  const narrow = W < APP.WIDE, x0 = narrow ? 0 : 262, width = narrow ? W - 64 : 470, bar = narrow ? 20 : 24, top = 26, rowH = 44;
+  const narrow = W < 760, x0 = narrow ? 0 : 262, width = narrow ? W - 64 : 470, bar = narrow ? 20 : 24, top = 26, rowH = 44;
   const euro = (v) => APP.attachUnit(APP.format(v, 2), "€");
   const rows = h.rents.rows.map((r) => ({ ...r, g: h.groups.find((g) => g.id === r.id) }));
   const max = 2 * Math.floor(Math.max(...rows.map((r) => r.rent)) / 2) + 2;
@@ -193,7 +195,7 @@ APP.ownerRentsChart = function (h, W) {
   return wrap;
 };
 
-// Chart 3: per group a thin arrow (share of buildings) and a thick arrow (share of dwellings), 2011 to 2022.
+// Chart 4: per group a thin arrow (share of buildings) and a thick arrow (share of dwellings), 2011 to 2022.
 // Narrow (APP.layoutHistory): the name of the group stands above its arrows, the axis takes the full width.
 APP.arrowsChart = function (h, W) {
   const narrow = W < APP.WIDE, x0 = narrow ? 14 : 262, width = narrow ? W - 32 : 470, max = 70, top = 6;
@@ -277,7 +279,7 @@ APP.pairBars = function (rows, cls, ariaLabel, W, unit, labelW = 130) {
   return wrap;
 };
 
-// Chart 4: dwellings of private companies by size of the building
+// Chart 5: dwellings of private companies by size of the building
 APP.sizesChart = function (h, W) {
   const company = h.company;
   const rows = h.sizes.map((s) => ({ label: s.label, values: s.company, tips: Object.fromEntries(["2011", "2022"].map((y) => {
@@ -292,7 +294,7 @@ APP.sizesChart = function (h, W) {
     W, APP.t("history.dwellings"));
 };
 
-// Chart 2: company buildings by year of construction
+// Chart 3: company buildings by year of construction
 APP.decadesChart = function (h, W) {
   const company = h.company;
   const rows = h.decades.map((d) => {

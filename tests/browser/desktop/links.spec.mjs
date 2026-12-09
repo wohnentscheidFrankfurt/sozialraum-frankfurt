@@ -31,19 +31,43 @@ for (const link of LINKS) {
   });
 }
 
-// a moved chart: its old link opens the new view, scrolls to the figure and the address bar names the new link
+// a moved chart: its old link opens the new view, scrolls to the figure and the address bar and the language switch
+// name the new link; at the start of the page and on a loaded page (hashchange) whose view stands scrolled down
+const figureTop = (page, id) => page.evaluate((i) => { const fig = document.getElementById(i), box = fig?.closest("section");
+  return fig && { top: fig.getBoundingClientRect().top - box.getBoundingClientRect().top, scrollTop: box.scrollTop }; }, id);
+const switchHash = (page) => page.evaluate(() => new URL(document.getElementById("lang-switch").href).hash);
 for (const [old, link] of Object.entries(MOVED_LINKS)) {
+  const [view, chart] = link.split("/");
   test.describe(`#${old}`, () => {
     test.use({ fragment: "#" + old });
     test(`#${old} opens #${link}`, async ({ mapPage: page, check }) => {
-      const [view, chart] = link.split("/"), s = await shown(page);
-      const r = await page.evaluate((id) => { const fig = document.getElementById(id), box = fig?.closest("section");
-        return fig && { top: fig.getBoundingClientRect().top - box.getBoundingClientRect().top, first: box.querySelector("figure") === fig }; }, `${view}-${chart}`);
-      check(s.view === VIEW[view] && s.rent === (view === "miete") && !s.history && s.hash === "#" + link && r && r.top > -2 && r.top < 2 && r.first,
-        `#${old} opens #${link} at its figure: ${JSON.stringify([s, r])}`);
+      const s = await shown(page), r = await figureTop(page, `${view}-${chart}`), sw = await switchHash(page);
+      check(s.view === VIEW[view] && s.rent === (view === "miete") && !s.history && s.hash === "#" + link && r && Math.abs(r.top) < 2
+        && sw === "#" + link, `#${old} opens #${link} at its figure: ${JSON.stringify([s, r, sw])}`);
+    });
+  });
+  test.describe(`#${old} on a loaded page`, () => {
+    test.use({ fragment: "#" + view });
+    test(`#${old} scrolls to #${link}`, async ({ mapPage: page, check }) => {
+      await page.evaluate((v) => { const box = document.getElementById(APP.VIEWS[v]); box.scrollTop = box.scrollHeight; }, VIEW[view]);
+      const before = await figureTop(page, `${view}-${chart}`);
+      await page.evaluate((o) => { location.hash = "#" + o; }, old);
+      await page.waitForFunction((l) => location.hash === "#" + l, link);
+      const s = await shown(page), r = await figureTop(page, `${view}-${chart}`), sw = await switchHash(page);
+      check(before && before.top < -50 && s.view === VIEW[view] && r && Math.abs(r.top) < 2 && sw === "#" + link,
+        `#${old} on a loaded page scrolls to #${link}: ${JSON.stringify([before, s, r, sw])}`);
     });
   });
 }
+
+// names every JS object has are no moved links: such a fragment changes nothing, as any unknown fragment
+test.describe("#constructor", () => {
+  test.use({ fragment: "#constructor" });
+  test("#constructor starts on the map", async ({ mapPage: page, check }) => {
+    const s = await shown(page);
+    check(s.view === "map" && s.hash === "#constructor", "#constructor starts on the map: " + JSON.stringify(s));
+  });
+});
 
 test.describe("from #trend", () => {
   test.use({ fragment: "#trend" });

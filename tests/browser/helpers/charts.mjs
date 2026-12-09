@@ -128,7 +128,8 @@ export const checkConstruction = async (page, check, when) => {
   check(c.leavesSmall.length === 0, `${when}: no text of the view below 11 px (${c.leavesSmall})`);
 };
 
-// The view Miete (docs/design.md, Phone and tablet): the wage bars and the bars of tenants at the width of the window.
+// The view Miete (docs/design.md, Phone and tablet): the rents by owner group, the wage bars and the bars of tenants at
+// the width of the window.
 // Per drawing: no sideways overflow, every text inside the window and inside its svg, at least 11 px and free of the
 // others. The numbers in the segments follow the payload: a number stands only where Python set `text` and the segment
 // is wide enough for it, inside its segment. The segments of a bar add up to the full bar. The key of the bars serves
@@ -138,7 +139,7 @@ const rentBurdenLayout = (page) => page.evaluate(() => {
   const inside = (b) => b.width > 0 && b.height > 0 && b.left >= -0.5 && b.right <= width + 0.5;
   // 2 px of slack: the boxes of SVG text include the line gap
   const meet = (a, c) => a.left + 2 < c.right && c.left + 2 < a.right && a.top + 2 < c.bottom && c.top + 2 < a.bottom;
-  const svgs = [...view.querySelectorAll("svg.wage, svg.burden")].map((svg) => {
+  const svgs = [...view.querySelectorAll("svg.owner-rents, svg.wage, svg.burden")].map((svg) => {
     const frame = svg.getBoundingClientRect(), scale = frame.width / svg.viewBox.baseVal.width;
     const texts = [...svg.querySelectorAll("text")].map((t) => ({ text: t.textContent, b: t.getBoundingClientRect(), px: parseFloat(getComputedStyle(t).fontSize) * scale }));
     const overlaps = [];
@@ -168,7 +169,7 @@ const rentBurdenLayout = (page) => page.evaluate(() => {
 });
 export const checkRentBurden = async (page, check, when) => {
   const r = await rentBurdenLayout(page), classes = r.svgs.map((s) => s.cls).join();
-  check(!r.viewOverflow && classes === "wage,burden", `${when}: no sideways overflow, two drawings (${classes})`);
+  check(!r.viewOverflow && classes === "owner-rents,wage,burden", `${when}: no sideways overflow, three drawings (${classes})`);
   for (const [k, s] of r.svgs.entries()) {
     const what = `${when}, ${s.cls} ${k + 1}`;
     check(s.room >= 700 ? s.units === 760 : Math.abs(s.units - s.room) < 1, `${what}: ${s.room >= 700 ? "the wide drawing" : "drawn at the width in px"} (room ${s.room}, ${s.units} units)`);

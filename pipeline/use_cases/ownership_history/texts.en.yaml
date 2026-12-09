@@ -85,7 +85,7 @@ phrases:
   rents_lead_private: "€11 to €13"
   condo_rented: "mostly rented out"
 
-# Texts of the five charts in the order of the view (README). {large} and {total} are numbers, filled by model.py.
+# Texts of the five charts in the order of the README (the rents stand in the view Miete). {large} and {total} are numbers, filled by model.py.
 charts:
   houses:
     title: "{@phrases.houses_title}"

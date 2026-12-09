@@ -124,7 +124,8 @@ of the view), `ownership_history_checks`. Each chart carries its `link` for a di
   contracts at least for public landlords: `research/2026-12-08-rents-by-owner-and-asking-rents.md`.
 - In chart 4 the arrows of Privatpersonen (`#919191` after `line_on` in `pipeline/shared/core/colours.py`) and WEG
   (`#8c8c8c`) look almost alike. The row labels carry identity.
-- The source line stands once, so no chart has its own `source`. The keys of charts 3 and 5 name what they count:
+- The source line of Trend stands once, so no chart has its own `source`. The rents have their own line in the
+  payload (`rents_source`), because they stand in the view Miete. The keys of charts 3 and 5 name what they count:
   „Häuser 2011/2022“ and „Wohnungen 2011/2022“. The display label „Baujahr vor 1919“ is lower case; the Zensus label
   stays in the data.
 - Descriptions and examples stand only in the tooltips. Screen readers get the numbers from the aria-labels, not the

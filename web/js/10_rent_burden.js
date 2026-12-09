@@ -178,8 +178,7 @@ APP.layoutRentBurden = function () {
   view.querySelector(".burden-key").classList.toggle("column", narrow);
   if (W === APP.rentBurdenWidth) return;
   APP.rentBurdenWidth = W;
-  // the rents by owner group switch at APP.WIDE, as in the view Trend
-  APP.ownerRentsBody.replaceChildren(APP.ownerRentsChart(APP.data.history, room >= APP.WIDE ? 760 : room));
+  APP.ownerRentsBody.replaceChildren(APP.ownerRentsChart(APP.data.history, W));
   APP.drawWage();
   APP.burdenBody.replaceChildren(APP.burdenBars(APP.data.rent_burden.low_income, W));
 };

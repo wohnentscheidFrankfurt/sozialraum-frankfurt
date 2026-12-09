@@ -4,7 +4,7 @@
 // english-webkit-390.
 import { test, expect } from "../fixtures.mjs";
 import { paths } from "../helpers/common.mjs";
-import { LINKS, VIEW } from "../helpers/views.mjs";
+import { LINKS, MOVED_LINKS, VIEW } from "../helpers/views.mjs";
 
 test.use({ mapHtml: paths.mapHtmlEn });
 
@@ -32,6 +32,20 @@ for (const link of LINKS) {
         const shown = await page.evaluate((id) => { const f = document.getElementById(id); return !!f && f.offsetParent !== null && f.getBoundingClientRect().height > 50; }, `${view}-${chart}`);
         check(shown, `#${link} finds its figure`);
       }
+    });
+  });
+}
+
+// a moved chart: the old link opens the new place, the switch to the German map carries the new link
+for (const [old, link] of Object.entries(MOVED_LINKS)) {
+  test.describe(`#${old}`, () => {
+    test.use({ fragment: "#" + old });
+    test(`#${old} opens #${link}`, async ({ mapPage: page, check }) => {
+      const [view, chart] = link.split("/");
+      const s = await page.evaluate((id) => ({ hash: location.hash, switch: new URL(document.getElementById("lang-switch").href).hash,
+        view: [...document.querySelectorAll("#views button")].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.view).join(),
+        shown: (() => { const f = document.getElementById(id); return !!f && f.offsetParent !== null; })() }), `${view}-${chart}`);
+      check(s.view === VIEW[view] && s.hash === "#" + link && s.switch === "#" + link && s.shown, `#${old} opens #${link}: ${JSON.stringify(s)}`);
     });
   });
 }
