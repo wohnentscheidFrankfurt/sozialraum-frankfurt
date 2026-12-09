@@ -70,7 +70,6 @@ The fragment never reaches the server and works under `file:` too.
 | `#karte/zoom=…&…` | view „Karte“ in the state of the link, see Map links |
 | `#trend` | view „Trend“, at the top |
 | `#trend/wem-gehoeren-die-wohnungen` | chart `houses` |
-| `#trend/mieten-nach-eigentum` | chart `rents` |
 | `#trend/wachstum-im-bestand` | chart `decades` |
 | `#trend/wer-waechst` | chart `arrows` |
 | `#trend/grosse-haeuser` | chart `sizes` |
@@ -78,10 +77,14 @@ The fragment never reaches the server and works under `file:` too.
 | `#neubau/gefoerderte-wohnungen` | chart of completions |
 | `#neubau/wohnungen-und-mieten` | block of rents (both charts) |
 | `#miete` | view „Miete“, at the top |
+| `#miete/mieten-nach-eigentum` | chart `rents` (rents by owner group) |
 | `#miete/warmmiete-und-lohn` | wage example (both charts) |
 | `#miete/warmmiete-und-einkommen` | bars of the tenants by income group |
 
 - A published slug never changes: shared links would break. `tests/map/html/test_web.py` holds the fixed list.
+- A chart that moves to another view keeps its old link (`APP.MOVED_LINKS`, `web/js/01_base.js`). The old link opens
+  the new place; the address bar then names the new link. `#trend/mieten-nach-eigentum` opens
+  `#miete/mieten-nach-eigentum`. Why: the chart stood in „Trend“ from 7.12.2026 and moved to „Miete“ on 9.12.2026.
 - The view slugs stand as `data-link` on the view buttons in `web/map.html`. The chart slugs stand as `link` in the
   catalog of the use case and travel in the payload. A figure has the id `<view>-<chart>`, for example
   `trend-grosse-haeuser`.
@@ -399,8 +402,9 @@ The layout depends only on the window (`web/map.css`).
 
 ## View Trend
 
-`web/js/06_history.js`. Five charts of ownership 2011 and 2022 and of the rent 2022, plain SVG without a chart
-library. Texts and numbers come from Python (`pipeline/use_cases/ownership_history/README.md`).
+`web/js/06_history.js`. Four charts of ownership 2011 and 2022, plain SVG without a chart library. Texts and numbers
+come from Python (`pipeline/use_cases/ownership_history/README.md`). The same use case gives the chart of rents by owner
+group (`rents`). It stands in the view Miete, but follows the rules of this section.
 
 ### Charts
 
@@ -522,9 +526,16 @@ Block of rents (`APP.rentsChart`):
 
 ## View Miete
 
-`web/js/10_rent_burden.js`. Two figures below each other: the wage example as wage bars, and the tenants by income
-group as bars (`pipeline/use_cases/rent_burden/README.md`). Each figure has a heading, a lead with its ⓘ, its
-drawings and one source line. The source line names its sources itself, as in the block of rents.
+`web/js/10_rent_burden.js`. Three figures below each other: the rents by owner group, the wage example as wage bars,
+and the tenants by income group as bars (`pipeline/use_cases/rent_burden/README.md`). Each figure has a heading, a
+lead, its drawings and one source line.
+
+- The rents by owner group come first. They are the chart `rents` of the view Trend (data, texts and drawing in
+  `ownership_history`, `APP.ownerRentsChart`). They keep the figure of Trend: heading, lead without ⓘ, chart, caveat.
+  Their source line is the one of Trend (`history.source`), with „Quelle:“ in front. They switch to the narrow drawing
+  below `APP.WIDE` (600 px), as in Trend. Why first: the user wanted the cheapest owners to open the view.
+- The wage example and the bars close their lead with a ⓘ. Their source line names its sources itself, as in the
+  block of rents.
 
 ### Wage example
 

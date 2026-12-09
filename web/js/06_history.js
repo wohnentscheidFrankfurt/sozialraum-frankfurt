@@ -1,5 +1,6 @@
 "use strict";
-// View "Trend" (pipeline/use_cases/ownership_history/README.md): five charts of ownership and rent as plain SVG
+// View "Trend" (pipeline/use_cases/ownership_history/README.md): four charts of ownership as plain SVG. Its chart of
+// rents by owner group (APP.ownerRentsChart) stands in the view Miete.
 const SVG_NS = "http://www.w3.org/2000/svg";
 APP.svgElement = function (tag, attrs, text) {
   const e = document.createElementNS(SVG_NS, tag);
@@ -146,10 +147,11 @@ APP.rowLabels = function (parent, g, narrow, x, y, style = "") {
     dy: "0.35em", "text-anchor": narrow ? "start" : "end", class: "row-label", style: bold + style }, line)));
 };
 
-// Chart 2: net rent per m² 2022 per group, a bar in the colour of the group, in the order of the payload (highest rent
+// The rents by owner group, the first figure of the view Miete (APP.drawRentBurden): net rent per m² 2022 per group of
+// the view Trend (h = APP.data.history), a bar in the colour of the group, in the order of the payload (highest rent
 // first), the value at the end of each bar and a dashed line at the rent of all rented dwellings, labelled at its top.
-// The scale runs from 0 to the next even number above the largest rent. Narrow (APP.layoutHistory): the name of the
-// group stands above its bar, the bars take the width less the room of the values.
+// The scale runs from 0 to the next even number above the largest rent. W as in APP.layoutHistory; narrow: the name of
+// the group stands above its bar, the bars take the width less the room of the values.
 // Not APP.rentsChart: that name belongs to the view Neubau (08_new_construction.js).
 APP.ownerRentsChart = function (h, W) {
   const narrow = W < APP.WIDE, x0 = narrow ? 0 : 262, width = narrow ? W - 64 : 470, bar = narrow ? 20 : 24, top = 26, rowH = 44;
@@ -166,7 +168,7 @@ APP.ownerRentsChart = function (h, W) {
     next = narrow ? r.barY + bar + 12 : next + rowH;
   }
   const H = next + 4, xa = x(h.rents.all.rent);
-  const svg = APP.svgElement("svg", { class: "rents", viewBox: `0 0 ${W} ${H}`, role: "img",
+  const svg = APP.svgElement("svg", { class: "owner-rents", viewBox: `0 0 ${W} ${H}`, role: "img",
     "aria-label": APP.t("history.rents.label", { rows: rows.map((r) => APP.t("history.rents.row", { group: r.g.title, rent: euro(r.rent) })).join("; ") }) });
   for (const r of rows) {
     svg.append(APP.svgElement("rect", { x: x0, y: r.barY, width: x(r.rent) - x0, height: bar, fill: r.g.color,
@@ -191,7 +193,7 @@ APP.ownerRentsChart = function (h, W) {
   return wrap;
 };
 
-// Chart 4: per group a thin arrow (share of buildings) and a thick arrow (share of dwellings), 2011 to 2022.
+// Chart 3: per group a thin arrow (share of buildings) and a thick arrow (share of dwellings), 2011 to 2022.
 // Narrow (APP.layoutHistory): the name of the group stands above its arrows, the axis takes the full width.
 APP.arrowsChart = function (h, W) {
   const narrow = W < APP.WIDE, x0 = narrow ? 14 : 262, width = narrow ? W - 32 : 470, max = 70, top = 6;
@@ -275,7 +277,7 @@ APP.pairBars = function (rows, cls, ariaLabel, W, unit, labelW = 130) {
   return wrap;
 };
 
-// Chart 5: dwellings of private companies by size of the building
+// Chart 4: dwellings of private companies by size of the building
 APP.sizesChart = function (h, W) {
   const company = h.company;
   const rows = h.sizes.map((s) => ({ label: s.label, values: s.company, tips: Object.fromEntries(["2011", "2022"].map((y) => {
@@ -290,7 +292,7 @@ APP.sizesChart = function (h, W) {
     W, APP.t("history.dwellings"));
 };
 
-// Chart 3: company buildings by year of construction
+// Chart 2: company buildings by year of construction
 APP.decadesChart = function (h, W) {
   const company = h.company;
   const rows = h.decades.map((d) => {
@@ -348,7 +350,8 @@ APP.drawHistory = function () {
   const h = APP.data.history, view = document.getElementById("view-history");
   const inner = document.createElement("div");
   inner.className = "history";
-  APP.historyCharts = [[h.charts.houses, APP.housesChart], [h.charts.rents, APP.ownerRentsChart], [h.charts.decades, APP.decadesChart],
+  // the rents by owner group (h.charts.rents) stand in the view Miete
+  APP.historyCharts = [[h.charts.houses, APP.housesChart], [h.charts.decades, APP.decadesChart],
     [h.charts.arrows, APP.arrowsChart], [h.charts.sizes, APP.sizesChart]].map(([texts, draw]) => {
     const body = document.createElement("div");
     inner.append(APP.chartFigure(texts, body, "history"));

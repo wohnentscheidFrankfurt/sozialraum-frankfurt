@@ -1,8 +1,10 @@
 # rent_burden: „Miete“
 
 ## Shows
-No layer and no indicator. The view „Miete“ with two figures (fixed links `miete`, `miete/warmmiete-und-lohn`,
-`miete/warmmiete-und-einkommen`; the keys `link` of `WAGE_TEXTS` and `LOW_INCOME_TEXTS`).
+No layer and no indicator. The view „Miete“ with two figures of this use case (fixed links `miete`,
+`miete/warmmiete-und-lohn`, `miete/warmmiete-und-einkommen`; the keys `link` of `WAGE_TEXTS` and `LOW_INCOME_TEXTS`).
+Above them stands the chart of rents by owner group of `ownership_history` (`miete/mieten-nach-eigentum`); its data,
+texts and checks stay there.
 
 Figure S1 (`WAGE_TEXTS`) is a worked example: the warm rent of one flat of `FLAT_M2` = 55 m² as a share of the net
 wage of three model persons who live alone and work full time. The persons (`PERSONS`) earn the Mindestlohn, the median

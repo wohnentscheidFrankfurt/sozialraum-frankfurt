@@ -1,8 +1,9 @@
 "use strict";
-// View "Miete" (pipeline/use_cases/rent_burden/README.md): two figures. The first shows the warm rent against the net
-// wage of three model persons in the latest year, as wage bars with a switch of the contract (new or older). The second
-// shows the warm rent against the income of tenants, one stacked bar per income group. Every number, colour and text
-// comes from Python.
+// View "Miete" (pipeline/use_cases/rent_burden/README.md): three figures. The first shows the net rent per m² 2022 by
+// owner group (APP.ownerRentsChart, data and texts of the view Trend in APP.data.history). The second shows the warm
+// rent against the net wage of three model persons in the latest year, as wage bars with a switch of the contract (new
+// or older). The third shows the warm rent against the income of tenants, one stacked bar per income group. Every
+// number, colour and text comes from Python.
 
 // The wage bars (w = APP.data.rent_burden.wage) of one contract: one row per person, a hollow frame as wide as the net
 // wage on one scale (w.max_net fills the plot) and from its left the red block of the warm rent, equally wide in every
@@ -141,13 +142,16 @@ APP.burdenSource = function (text) {
   return p;
 };
 
-// Both figures are built once; APP.layoutRentBurden draws the drawings into them. The first figure: the switch, the
-// line that explains the drawing, the wage bars, the source line.
+// The figures are built once; APP.layoutRentBurden draws the drawings into them. The rents by owner group: heading,
+// lead, chart, caveat and the source line of the view Trend, as they stood there. The wage figure: the switch, the line
+// that explains the drawing, the wage bars, the source line.
 APP.drawRentBurden = function () {
-  const { wage, low_income: low } = APP.data.rent_burden, view = document.getElementById("view-rent-burden");
+  const { wage, low_income: low } = APP.data.rent_burden, h = APP.data.history, view = document.getElementById("view-rent-burden");
   const inner = document.createElement("div");
   inner.className = "history";
   APP.wageContract = APP.wageContract || wage.contracts[0].id;
+  APP.ownerRentsBody = document.createElement("div");
+  const rents = APP.chartFigure({ ...h.charts.rents, source: h.source }, APP.ownerRentsBody, "rent_burden");
   APP.wageBody = document.createElement("div");
   APP.burdenBody = document.createElement("div");
   const explain = document.createElement("p");
@@ -158,7 +162,7 @@ APP.drawRentBurden = function () {
   const second = APP.infoFigure("rent_burden", texts(low), "rent-low-income", APP.burdenKey(low), APP.burdenBody);
   first.append(APP.burdenSource(wage.source));
   second.append(APP.burdenSource(low.source));
-  inner.append(first, second);
+  inner.append(rents, first, second);
   view.replaceChildren(inner);
   APP.bindInfo(view);
   APP.chartTip(view);
@@ -174,6 +178,8 @@ APP.layoutRentBurden = function () {
   view.querySelector(".burden-key").classList.toggle("column", narrow);
   if (W === APP.rentBurdenWidth) return;
   APP.rentBurdenWidth = W;
+  // the rents by owner group switch at APP.WIDE, as in the view Trend
+  APP.ownerRentsBody.replaceChildren(APP.ownerRentsChart(APP.data.history, room >= APP.WIDE ? 760 : room));
   APP.drawWage();
   APP.burdenBody.replaceChildren(APP.burdenBars(APP.data.rent_burden.low_income, W));
 };

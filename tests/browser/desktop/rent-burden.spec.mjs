@@ -1,6 +1,8 @@
-// View Miete (pipeline/use_cases/rent_burden/README.md): the warm rent against the net wage as wage bars of the latest
-// year with a switch of the contract, and the warm rent against the income as stacked bars (docs/design.md, View Miete). Every text and number is read from
-// the payload (APP.data.rent_burden); the tests check rules, numbers and structure, never the wording.
+// View Miete (pipeline/use_cases/rent_burden/README.md): first the net rent per m² by owner group (data and texts of the
+// view Trend, APP.data.history), then the warm rent against the net wage as wage bars of the latest year with a switch of
+// the contract, and the warm rent against the income as stacked bars (docs/design.md, View Miete). Every text and number
+// is read from the payload (APP.data.rent_burden, APP.data.history); the tests check rules, numbers and structure, never
+// the wording.
 import { test } from "../fixtures.mjs";
 import { noOverflow, settle } from "../helpers/common.mjs";
 import { checkRentBurden } from "../helpers/charts.mjs";
@@ -45,7 +47,7 @@ const checkWide = (check, d, w, c, what) => {
   check(d.guides.length === 1 && d.guides.every((g) => Math.abs(g.x1 - (d.rows[0].frame.x + c.rent * scale)) <= 0.5 && g.x1 === g.x2), `${what}: one guide at the right edge of the red block`);
 };
 
-test("the switch opens the view Miete: two figures, two drawings", async ({ mapPage: page, check, saveScreenshot }) => {
+test("the switch opens the view Miete: three figures, the rents by owner group first", async ({ mapPage: page, check, saveScreenshot }) => {
   const r = await payload(page);
   await openRentBurden(page);
   const v = await page.evaluate((view) => ({
@@ -59,11 +61,13 @@ test("the switch opens the view Miete: two figures, two drawings", async ({ mapP
     explain: document.querySelector(view + " figure p.explain")?.textContent,
   }), VIEW);
   check(v.mainHidden && v.others.every(Boolean) && v.shown && v.pressed.join() === "rent_burden" && v.hash === "#" + v.link, "the switch opens the view Miete and writes its fragment");
-  check(v.svgs.join() === "wage,burden", "two drawings: the wage bars and the bars of tenants: " + v.svgs);
+  check(v.svgs.join() === "owner-rents,wage,burden", "three drawings: the rents by owner group, the wage bars and the bars of tenants: " + v.svgs);
   check(v.explain === r.wage.explain, "the line that explains the wage bars comes from the payload");
-  check(v.figures.length === 2 && v.figures[0].id === `${v.link}-${r.wage.link}` && v.figures[1].id === `${v.link}-${r.low_income.link}`, "the figures have the ids of their links");
+  check(v.figures.length === 3 && v.figures[0].id === `${v.link}-mieten-nach-eigentum` && v.figures[1].id === `${v.link}-${r.wage.link}`
+    && v.figures[2].id === `${v.link}-${r.low_income.link}`, "the figures have the ids of their links: " + v.figures.map((f) => f.id));
+  // the rents by owner group have no ⓘ (desktop: "rents by owner group: …"); the other two figures each close their lead with it
   for (const [k, p] of [r.wage, r.low_income].entries()) {
-    const f = v.figures[k], words = plain(p.lead).split(" ");
+    const f = v.figures[k + 1], words = plain(p.lead).split(" ");
     check(f && f.title === plain(p.title) && f.lead.startsWith(words.slice(0, -1).join(" ")) && f.lead.endsWith(words.at(-1) + " ⓘ"), `figure ${k + 1}: heading and lead from the payload`);
     check(f && f.info === ["rent-wage", "rent-low-income"][k], `figure ${k + 1}: the ⓘ closes its lead line`);
     check(f && f.sources.length === 1 && f.sources[0] === p.source, `figure ${k + 1}: one source line from the payload`);
@@ -75,6 +79,90 @@ test("the switch opens the view Miete: two figures, two drawings", async ({ mapP
   check(await drawnRentBurden(page, 760), "Miete: wide window, 760 units");
   await page.setViewportSize({ width: 1400, height: 2300 });
   await saveScreenshot("rent_burden", { element: page.locator(VIEW) });
+});
+
+// The rents by owner group, the first figure (pipeline/use_cases/ownership_history/README.md, data and texts of the view
+// Trend): net rent per m² 2022 per group, a bar per group in the order of the payload (highest rent first), the value at
+// the end of each bar, a dashed line at the rent of all.
+test("rents by owner group: net rent per m² by owner group", async ({ mapPage: page, check }) => {
+  await openRentBurden(page);
+  const c = await page.evaluate((view) => {
+    const h = APP.data.history, f = APP.format, svg = document.querySelector(view + " svg.owner-rents");
+    const euro = (x) => APP.attachUnit(f(x, 2), "€");
+    const num = (e, a) => parseFloat(e.getAttribute(a));
+    const rows = h.rents.rows.map((r) => ({ ...r, g: h.groups.find((g) => g.id === r.id) }));
+    const all = svg?.querySelector("g.rents-all[data-tip]");
+    const lead = svg?.closest("figure").querySelector(".lead")?.textContent;
+    return {
+      heading: svg?.closest("figure").querySelector("h2").textContent, title: APP.keepUnits(h.charts.rents.title), lead,
+      leadWant: APP.keepUnits(h.charts.rents.lead), caveat: svg?.closest("figure").querySelector(".caveat")?.textContent,
+      caveatWant: APP.keepUnits(h.charts.rents.caveat), sources: svg ? [...svg.closest("figure").querySelectorAll("p.source")].map((p) => p.textContent) : [],
+      sourceWant: APP.t("chart.source", { source: h.source }),
+      id: svg?.closest("figure").id,
+      bars: svg ? [...svg.querySelectorAll("rect[data-tip]")].map((r) => ({ x: num(r, "x"), w: num(r, "width"), fill: r.getAttribute("fill"), tip: r.dataset.tip })) : [],
+      values: svg ? [...svg.querySelectorAll("text.value")].map((t) => ({ text: t.textContent, x: t.getBBox().x })) : [],
+      want: rows.map((r) => ({ head: `${r.g.title}: im Schnitt ${euro(r.rent)} `, tail: APP.groupNote(r.g, true), color: r.g.color,
+        rent: r.rent, count: f(r.rented, 0), value: euro(r.rent), aria: `${r.g.title} ${euro(r.rent)}` })),
+      allTip: all?.dataset.tip, allLabel: all?.querySelector("text")?.textContent, allWant: `alle ${euro(h.rents.all.rent)}`,
+      line: all && (() => { const l = all.querySelector("line"); return { x: num(l, "x1"), x2: num(l, "x2"), dash: l.getAttribute("stroke-dasharray") }; })(),
+      allRent: h.rents.all.rent, aria: svg?.getAttribute("aria-label"), role: svg?.getAttribute("role"),
+      outside: svg ? [...svg.querySelectorAll("text")].filter((t) => { const b = t.getBBox(); return b.x < 0 || b.x + b.width > 760; })
+        .map((t) => t.textContent) : [],
+    };
+  }, VIEW);
+  check(c.outside.length === 0, "every text of the rents inside the drawing: " + JSON.stringify(c.outside));
+  check(c.heading === c.title && c.id === "miete-mieten-nach-eigentum", "the rents, with their title and link: " + JSON.stringify([c.heading, c.id]));
+  // lead, caveat and source as in the view Trend; the lead keeps a number and its € together („7 bis 8 €“)
+  check(c.lead === c.leadWant && /\d\u00a0€/.test(c.lead) && c.caveat === c.caveatWant, "lead and caveat from the payload: " + JSON.stringify([c.lead, c.caveat]));
+  check(c.sources.length === 1 && c.sources[0] === c.sourceWant, "one source line, the source of the view Trend: " + JSON.stringify(c.sources));
+  check(c.bars.length === 7 && c.want.length === 7, "seven bars: " + c.bars.length);
+  c.bars.forEach((b, k) => {
+    const w = c.want[k];
+    check(w && b.fill === w.color, `bar ${k}: in the colour of its group: ${b.fill}`);
+    check(w && b.tip.startsWith(w.head) && b.tip.includes(`(${w.count} Mietwohnungen, 2022).`) && b.tip.endsWith(w.tail),
+      `bar ${k}: tooltip ${b.tip}`);
+    if (k + 1 < c.bars.length) check(b.w >= c.bars[k + 1].w, `bar ${k} is at least as wide as the next: ${b.w} ${c.bars[k + 1].w}`);
+    // one scale for all bars: the width is the rent times the same factor
+    check(w && Math.abs(b.w / w.rent - c.bars[0].w / c.want[0].rent) < 0.01 && b.x === c.bars[0].x, `bar ${k}: one scale from one start`);
+  });
+  // the scale runs to the next even number above the largest rent (12,75 → 14 €), so the largest bar leaves room
+  const scale = c.bars.length ? c.bars[0].w / c.want[0].rent : NaN, max = 2 * Math.floor(c.want[0].rent / 2) + 2;
+  check(c.values.length === 7 && c.values.every((v, k) => v.text === c.want[k].value && v.x >= c.bars[k].x + c.bars[k].w),
+    "a value at the end of each bar: " + JSON.stringify(c.values));
+  check(c.allTip === "Alle Mietwohnungen: im Schnitt 10,58 € pro m².", "the line of all rents has its tooltip: " + c.allTip);
+  check(c.allLabel === c.allWant && c.line && c.line.x === c.line.x2 && c.line.dash
+    && Math.abs(c.line.x - c.bars[0].x - c.allRent * scale) < 0.5, "a dashed line at the rent of all, labelled at its top: " + JSON.stringify([c.allLabel, c.line]));
+  check(max === 14 && c.line && c.bars[0].x + max * scale <= 760, "scale 0 to 14 € fits into the drawing");
+  check(c.role === "img" && c.aria?.startsWith("Nettokaltmiete pro m² 2022: ") && c.want.every((w) => c.aria.includes(w.aria)),
+    "the aria label names all seven rents: " + c.aria);
+});
+
+// docs/design.md, Phone and tablet: at 390 px the names stand above their bars; names, values and the label of the
+// line stay inside the chart and keep apart
+test("rents by owner group, narrow: labels inside the chart and apart", async ({ mapPage: page, check, saveScreenshot }) => {
+  await openRentBurden(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  check(await drawnRentBurden(page, 0), "narrow: drawn at its width");
+  const r = await page.evaluate((view) => {
+    const svg = document.querySelector(view + " svg.owner-rents"), vb = svg.viewBox.baseVal;
+    const texts = [...svg.querySelectorAll("text.row-label, text.value, g.rents-all text")];
+    const boxes = texts.map((t) => { const b = t.getBBox(); return { text: t.textContent, x: b.x, y: b.y, w: b.width, h: b.height }; });
+    // the lines of a name stand 17 px apart in boxes of 18 px (as in the arrows), so 1 px of height is no overlap
+    const out = [];
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], c = boxes[j];
+      if (a.y + 1.5 < c.y + c.h && c.y + 1.5 < a.y + a.h && a.x < c.x + c.w && c.x < a.x + a.w) out.push(a.text + " / " + c.text);
+    }
+    const bars = [...svg.querySelectorAll("rect[data-tip]")].map((b) => b.getBBox());
+    return { width: vb.width, n: boxes.length, out, outside: boxes.filter((b) => b.x < 0 || b.x + b.w > vb.width || b.y < 0 || b.y + b.h > vb.height),
+      names: svg.querySelectorAll("text.row-label").length, values: svg.querySelectorAll("text.value").length,
+      bars: bars.length, barsInside: bars.every((b) => b.x >= 0 && b.x + b.width <= vb.width),
+      room: svg.parentElement.clientWidth };
+  }, VIEW);
+  check(r.width < 400 && Math.abs(r.width - r.room) < 1 && r.names === 10 && r.values === 7 && r.bars === 7 && r.barsInside, "narrow: 10 name lines, 7 values, 7 bars: " + JSON.stringify(r));
+  check(r.outside.length === 0, "narrow: every label inside the chart: " + JSON.stringify(r.outside));
+  check(r.out.length === 0, "narrow: no two labels overlap: " + JSON.stringify(r.out));
+  await saveScreenshot("rent_owner_narrow", { element: page.locator("#miete-mieten-nach-eigentum") });
 });
 
 test("wage bars: one frame per person in euros, the same red block in every row", async ({ mapPage: page, check }) => {

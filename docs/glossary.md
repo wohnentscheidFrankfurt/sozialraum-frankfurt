@@ -202,9 +202,9 @@ own sources.
 | Genossenschaften | `coops` | `OWN_COOP` (text and range; the share is computed in `ownership_shares`) |
 | Private Unternehmen, Privatpersonen und WEG, Bund oder Land, Organisationen ohne Erwerbszweck | `ownership_shares` | `OWN_COOP` (share), `OWN_COMPANY`, `OWN_PERSON`, `OWN_STATE`, `OWN_NONPROFIT`, `COV_OWN`, `BLD_*`, `<group>_DWELLINGS` (counts per group, shown in the map tooltip) |
 | Eigentum je 100-m-Feld | `ownership_cells` | none; the estimate per cell and the overlay |
-| Ansicht Trend | `ownership_history` | none; five charts |
+| Ansicht Trend | `ownership_history` | none; four charts, and the rents by owner group in the view Miete |
 | Ansicht Neubau | `new_construction` | none; the columns of completions and the block of rents (two index charts) |
-| Ansicht Miete | `rent_burden` | none; the wage example (wage bars of the latest year) and the tenants by income group (bars) |
+| Ansicht Miete | `rent_burden` | none; the wage example (wage bars of the latest year) and the tenants by income group (bars); the rents by owner group above them come from `ownership_history` |
 | Mindestsicherung, Arbeitslosendichte, Benachteiligungsindex | `monitoring` | `SOC_MIN_INCOME`, `SOC_UNEMPLOYED`, `SOC_INDEX` |
 | Sozialwohnungen | `social_housing` | `SH_SHARE`, `SH_COUNT` |
 | Mieter, Miete, Leerstand | `housing` | `HOU_RENTERS`, `HOU_RENT`, `HOU_VACANT_MARKET`, `HOU_VACANT_ALL`, `COV_HOU_*` |

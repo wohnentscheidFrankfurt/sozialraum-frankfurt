@@ -2,7 +2,7 @@
 // The fragments are the addresses of the links (part of the contract of the map), not texts of the map.
 import { test } from "../fixtures.mjs";
 import { openMap, settle, visibleCenter } from "../helpers/common.mjs";
-import { LINKS, VIEW } from "../helpers/views.mjs";
+import { LINKS, MOVED_LINKS, VIEW } from "../helpers/views.mjs";
 
 const shown = (page) => page.evaluate(() => ({
   view: [...document.querySelectorAll("#views button")].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.view).join(),
@@ -27,6 +27,20 @@ for (const link of LINKS) {
         }, `${view}-${chart}`);
         check(r && r.top > -2 && (r.top < r.height / 2 || r.end) && (r.first || r.scrolled), `#${link} scrolls its figure to the top: ${JSON.stringify(r)}`);
       }
+    });
+  });
+}
+
+// a moved chart: its old link opens the new view, scrolls to the figure and the address bar names the new link
+for (const [old, link] of Object.entries(MOVED_LINKS)) {
+  test.describe(`#${old}`, () => {
+    test.use({ fragment: "#" + old });
+    test(`#${old} opens #${link}`, async ({ mapPage: page, check }) => {
+      const [view, chart] = link.split("/"), s = await shown(page);
+      const r = await page.evaluate((id) => { const fig = document.getElementById(id), box = fig?.closest("section");
+        return fig && { top: fig.getBoundingClientRect().top - box.getBoundingClientRect().top, first: box.querySelector("figure") === fig }; }, `${view}-${chart}`);
+      check(s.view === VIEW[view] && s.rent === (view === "miete") && !s.history && s.hash === "#" + link && r && r.top > -2 && r.top < 2 && r.first,
+        `#${old} opens #${link} at its figure: ${JSON.stringify([s, r])}`);
     });
   });
 }

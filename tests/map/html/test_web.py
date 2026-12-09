@@ -39,9 +39,11 @@ def test_the_browser_app_genders_its_person_nouns():
 
 
 # docs/design.md, Direct links: the fragments a link may carry. A published link never changes, so this list is fixed.
-LINKS = ["karte", "trend", "trend/wem-gehoeren-die-wohnungen", "trend/mieten-nach-eigentum", "trend/wachstum-im-bestand",
-         "trend/wer-waechst", "trend/grosse-haeuser", "neubau", "neubau/gefoerderte-wohnungen", "neubau/wohnungen-und-mieten", "miete",
-         "miete/warmmiete-und-lohn", "miete/warmmiete-und-einkommen"]
+LINKS = ["karte", "trend", "trend/wem-gehoeren-die-wohnungen", "trend/wachstum-im-bestand", "trend/wer-waechst",
+         "trend/grosse-haeuser", "neubau", "neubau/gefoerderte-wohnungen", "neubau/wohnungen-und-mieten", "miete",
+         "miete/mieten-nach-eigentum", "miete/warmmiete-und-lohn", "miete/warmmiete-und-einkommen"]
+# A chart that moved to another view: its old link stays published and opens the new place.
+MOVED_LINKS = {"trend/mieten-nach-eigentum": "miete/mieten-nach-eigentum"}
 
 
 def test_every_view_and_chart_has_a_fixed_link():
@@ -50,11 +52,20 @@ def test_every_view_and_chart_has_a_fixed_link():
     from pipeline.use_cases.rent_burden.catalog import LOW_INCOME_TEXTS, WAGE_TEXTS
     views = dict(re.findall(r'data-view="(\w+)" data-link="([^"]+)"', HTML))
     assert views == {"map": "karte", "history": "trend", "new_construction": "neubau", "rent_burden": "miete"}
-    charts = {"history": [c["link"] for c in CHARTS["de"].values()], "new_construction": [TEXTS["de"]["link"], RENTS_TEXTS["de"]["link"]],
-              "rent_burden": [WAGE_TEXTS["de"]["link"], LOW_INCOME_TEXTS["de"]["link"]]}
+    # the rents by owner group belong to the use case of Trend, but stand first in the view Miete
+    charts = {"history": [c["link"] for k, c in CHARTS["de"].items() if k != "rents"],
+              "new_construction": [TEXTS["de"]["link"], RENTS_TEXTS["de"]["link"]],
+              "rent_burden": [CHARTS["de"]["rents"]["link"], WAGE_TEXTS["de"]["link"], LOW_INCOME_TEXTS["de"]["link"]]}
     links = [f"{views[v]}/{c}" if c else views[v] for v in views for c in ["", *charts.get(v, [])]]
     assert links == LINKS
     assert all(re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", part) for link in links for part in link.split("/"))
+
+
+def test_a_moved_chart_keeps_its_old_link():
+    js = (config.WEB / "js" / "01_base.js").read_text(encoding="utf-8")
+    moved = re.search(r"APP\.MOVED_LINKS = (\{[^}]*\});", js).group(1)
+    assert dict(re.findall(r'"([^"]+)": "([^"]+)"', moved)) == MOVED_LINKS
+    assert all(new in LINKS and old not in LINKS for old, new in MOVED_LINKS.items())
 
 
 # docs/architecture.md, The map file. A link carries these ids and names, so they never change.

@@ -41,12 +41,12 @@ for (const { level, id, tip, info } of LAYERS) {
   });
 }
 
-// The chart of rents in the view Trend: the euro sign before the number („€12.75“), the English title, English tooltips
-test("Trend, rents: euros in English format", async ({ mapPage: page, check }) => {
-  await page.evaluate(() => APP.openView("history"));
-  await page.waitForFunction(() => document.querySelector("svg.rents text.value"), null, { timeout: 3000 }).catch(() => null);
+// The rents by owner group in the view Miete: the euro sign before the number („€12.75“), the English title, English tooltips
+test("Miete, rents by owner group: euros in English format", async ({ mapPage: page, check }) => {
+  await page.evaluate(() => APP.openView("rent_burden"));
+  await page.waitForFunction(() => document.querySelector("svg.owner-rents text.value"), null, { timeout: 3000 }).catch(() => null);
   const r = await page.evaluate(() => {
-    const svg = document.querySelector("svg.rents");
+    const svg = document.querySelector("svg.owner-rents");
     return { title: svg?.closest("figure").querySelector("h2").textContent, want: APP.data.history.charts.rents.title, value: svg?.querySelector("text.value")?.textContent,
       tips: svg ? [...svg.querySelectorAll("[data-tip]")].map((e) => e.dataset.tip) : [], aria: svg?.getAttribute("aria-label") };
   });
@@ -57,15 +57,14 @@ test("Trend, rents: euros in English format", async ({ mapPage: page, check }) =
   check(r.aria && /€\d+\.\d\d/.test(r.aria) && !GERMAN_FORMAT.test(r.aria), "English aria label: " + r.aria);
 });
 
-// Wide layout of the view Trend: every row label of the rents and of the arrows lies inside its svg, also the two lines of
-// the public sector („Public sector (city," / „federal government, state)“)
-test("Trend, wide: row labels of the rents and the arrows inside their charts", async ({ mapPage: page, check }) => {
+// Wide layout of the views Miete and Trend: every row label of the rents by owner group and of the arrows lies inside its
+// svg, also the two lines of the public sector („Public sector (city," / „federal government, state)“)
+test("Miete and Trend, wide: row labels of the rents and the arrows inside their charts", async ({ mapPage: page, check }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.evaluate(() => APP.openView("history"));
-  await page.waitForFunction(() => document.querySelector("svg.rents text.row-label") && document.querySelector("svg.arrows text.row-label"),
-    null, { timeout: 3000 }).catch(() => null);
-  const r = await page.evaluate(() => Object.fromEntries(["rents", "arrows"].map((name) => {
-    const svg = document.querySelector(`svg.${name}`), vb = svg.viewBox.baseVal;
+  // each chart is measured while its view shows: a hidden svg has no boxes
+  const r = await page.evaluate(() => Object.fromEntries([["rents", "owner-rents", "rent_burden"], ["arrows", "arrows", "history"]].map(([name, cls, view]) => {
+    APP.openView(view);
+    const svg = document.querySelector(`svg.${cls}`), vb = svg.viewBox.baseVal;
     const labels = [...svg.querySelectorAll("text.row-label")].map((t) => { const b = t.getBBox(); return { text: t.textContent, x: b.x, right: b.x + b.width }; });
     return [name, { width: vb.width, labels, outside: labels.filter((l) => l.x < 0 || l.right > vb.width) }];
   })));

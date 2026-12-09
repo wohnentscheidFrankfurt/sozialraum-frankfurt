@@ -566,7 +566,12 @@ APP.buildSwitch = function () {
   document.getElementById("header").append(link);
   APP.updateSwitch();
 };
+// A chart that moved to another view keeps its published link: the old link opens the new place, and the address bar
+// then names the new link (docs/design.md, Direct links)
+APP.MOVED_LINKS = { "trend/mieten-nach-eigentum": "miete/mieten-nach-eigentum" };
 APP.followLink = function () {
+  const moved = APP.MOVED_LINKS[location.hash.slice(1)];
+  if (moved) APP.replaceUrl("#" + moved);
   const fragment = location.hash.slice(1), cut = fragment.indexOf("/");
   const link = cut < 0 ? fragment : fragment.slice(0, cut), chart = cut < 0 ? undefined : fragment.slice(cut + 1);
   const button = [...document.querySelectorAll("#views button")].find((b) => b.dataset.link === (link || APP.viewLink("map")));

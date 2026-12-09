@@ -324,6 +324,7 @@ The code and the tests are the truth. Where a rule is pinned by a test, the test
 - A lead is one or two short sentences. It adds what the heading does not say.
 - Every statement of a heading or a lead is backed by a check of the build.
 - No intro line. One source line stands once below the charts (`HISTORY_SOURCE`).
+- The rents by owner group stand in the view Miete, but keep the texts and rules of this section.
 - The view says „Häuser“. Only the source line says „Gebäude mit Wohnraum“.
 - Descriptions and examples of the groups stand only in the tooltips.
 - An example names only a firm that a stored source places in its Zensus class. Tooltips print no numbers of examples.
@@ -384,8 +385,8 @@ The code and the tests are the truth. Where a rule is pinned by a test, the test
 
 ### Miete
 
-- Two figures below each other: the wage example and the tenants by income group. Each has a heading, a lead, a ⓘ at
-  the end of the lead and a source line.
+- Three figures below each other: the rents by owner group (texts as in Trend), the wage example and the tenants by
+  income group. Each has a heading, a lead and a source line. The wage example and the bars close the lead with a ⓘ.
 - The source lines name their sources themselves. The line of the wage example starts with „Rechenbeispiel.“
   (`docs/data-rules.md`, Counted or estimated), the line of the bars with „Quelle:“.
 - Wage example: it shows the latest survey year only. The heading (`WAGE_TEXTS["title"]`) says that at the

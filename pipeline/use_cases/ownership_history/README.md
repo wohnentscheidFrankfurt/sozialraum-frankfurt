@@ -1,11 +1,13 @@
 # ownership_history: „Trend“
 
 ## Shows
-No layer. The view „Trend“ with five charts: houses and dwellings per owner group with the sectors „Privat“ and
-„Gemeinschaft“, average net rent per m² 2022 per owner group, company houses by decade of construction, change 2011 to
-2022 per owner group, dwellings of private companies by size of the house. Charts 1, 2 and 4 show seven groups: the two
-company classes of the Zensus stay apart. One source line (`HISTORY_SOURCE`) stands once below the charts; it travels
-as `history.source`. Every tooltip of a group describes it; the tooltips of 2022 and of chart 4 also name examples.
+No layer. Five charts: houses and dwellings per owner group with the sectors „Privat“ and „Gemeinschaft“, average net
+rent per m² 2022 per owner group, company houses by decade of construction, change 2011 to 2022 per owner group,
+dwellings of private companies by size of the house. The view „Trend“ shows four of them. Chart 2, the rents, stands
+first in the view „Miete“ (`docs/design.md`, View Miete); its data and texts stay here. Charts 1, 2 and 4 show seven
+groups: the two company classes of the Zensus stay apart. One source line (`HISTORY_SOURCE`) stands once below the
+charts of Trend and once under the rents; it travels as `history.source`. Every tooltip of a group describes it; the
+tooltips of 2022 and of chart 4 also name examples.
 
 ## Formula
 1. Groups of Zensus classes. „Öffentlich“ = Kommune + Bund oder Land in both years, because the Nassauische
@@ -79,8 +81,8 @@ entries: the answer of the Magistrat F 677/2017 (owner of 915 subsidised dwellin
 `ownership_history`, `ownership_by_size`, `company_buildings_by_decade`, `rent_by_owner` (one row per group and the
 row „all“: rent and rented dwellings), `ownership_history_view` (data and texts
 of the view), `ownership_history_checks`. Each chart carries its `link` for a direct link
-(`docs/design.md`, Direct links): `wem-gehoeren-die-wohnungen`, `mieten-nach-eigentum`, `wachstum-im-bestand`,
-`wer-waechst`, `grosse-haeuser`.
+(`docs/design.md`, Direct links): `wem-gehoeren-die-wohnungen`, `mieten-nach-eigentum` (in the view Miete),
+`wachstum-im-bestand`, `wer-waechst`, `grosse-haeuser`.
 
 ## Checks
 - The tables agree with each other per year (totals, sizes, classes).

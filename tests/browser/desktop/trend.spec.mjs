@@ -4,7 +4,7 @@ import { test } from "../fixtures.mjs";
 import { frames } from "../helpers/common.mjs";
 import { historyDrawnAt, openTrend, tipText } from "../helpers/views.mjs";
 
-test("the switch opens the view Trend with five charts", async ({ mapPage: page, check }) => {
+test("the switch opens the view Trend with four charts", async ({ mapPage: page, check }) => {
   await openTrend(page);
   const history = await page.evaluate(() => ({
     mainHidden: document.querySelector("main").hidden, viewHidden: document.getElementById("view-history").hidden,
@@ -12,30 +12,28 @@ test("the switch opens the view Trend with five charts", async ({ mapPage: page,
     text: document.getElementById("view-history").textContent,
     pressed: document.querySelector('#views button[data-view="history"]').getAttribute("aria-pressed"),
     headings: [...document.querySelectorAll("#view-history figure > h2")].map((e) => e.textContent),
-    titles: Object.values(APP.data.history.charts).map((c) => APP.keepUnits(c.title)),
+    // the rents by owner group stand in the view Miete (desktop/rent-burden.spec.mjs)
+    titles: Object.entries(APP.data.history.charts).filter(([k]) => k !== "rents").map(([, c]) => APP.keepUnits(c.title)),
     // what the view shows, from the payload: the texts of each chart, the groups with the dwellings of the companies,
     // the sectors with their share 2022, the dwellings of companies in large buildings, the source, the row labels
     want: (() => {
       const h = APP.data.history, f = APP.format;
-      return [...Object.values(h.charts).flatMap((c) => [c.title, c.lead, c.caveat].filter(Boolean).map(APP.keepUnits)),
+      return [...Object.entries(h.charts).filter(([k]) => k !== "rents").map(([, c]) => c).flatMap((c) => [c.title, c.lead, c.caveat].filter(Boolean).map(APP.keepUnits)),
         ...h.groups.map((g) => g.title), ...h.groups.filter((g) => g.company).map((g) => f(g.values["2022"], 0)),
         ...h.sectors.map((s) => `${s.title} ${f(s.share.values["2022"], 1)} %`), f(h.sizes.at(-1).company["2022"], 0),
         h.source, ...h.decades.map((d) => d.label), ...h.sizes.map((s) => s.label)];
     })(),
   }));
   check(history.mainHidden && !history.viewHidden && history.pressed === "true", "the switch opens the chart view");
-  check(JSON.stringify(history.svgs) === JSON.stringify(["houses", "rents", "decades", "arrows", "sizes"]), "five charts: " + JSON.stringify(history.svgs));
+  check(JSON.stringify(history.svgs) === JSON.stringify(["houses", "decades", "arrows", "sizes"]), "four charts: " + JSON.stringify(history.svgs));
   check(JSON.stringify(history.headings) === JSON.stringify(history.titles), "the chart of the company classes is gone: " + JSON.stringify(history.headings));
   for (const t of history.want) {
     check(t && history.text.includes(t), "chart view shows " + t);
   }
-  // a number and its "%" or "€" never break apart in the texts of the charts (iPhone SE broke "19 %" in the lead line);
-  // the lead of the rents names euros („7 bis 8 €“)
+  // a number and its "%" or "€" never break apart in the texts of the charts (iPhone SE broke "19 %" in the lead line)
   const looseUnits = await page.evaluate(() => [...document.querySelectorAll("#view-history figure > h2, #view-history figure > p, #view-history .history > p")]
     .map((e) => e.textContent).filter((t) => /\d [%€]/.test(t)));
-  const rentLead = await page.evaluate(() => document.getElementById("trend-mieten-nach-eigentum")?.querySelector(".lead")?.textContent);
   check(looseUnits.length === 0, "chart texts keep a number and its unit together: " + JSON.stringify(looseUnits));
-  check(rentLead && /\d\u00a0€/.test(rentLead), "the lead of the rents keeps a number and € together: " + rentLead);
 });
 
 test("chart 1: tooltips of the groups, the sector boundary and its labels", async ({ mapPage: page, check }) => {
@@ -103,81 +101,6 @@ test("chart 1: tooltips of the groups, the sector boundary and its labels", asyn
     && sectorMarks.previous[0].inside && sectorMarks.previous[0].tip.startsWith(sectorMarks.previous[0].text + ": ")
     && sectorMarks.previous[0].tip.includes(": " + sectorMarks.before + " "),
   "in 2022 the boundary of 2011: " + JSON.stringify(sectorMarks.previous));
-});
-
-// Chart 2 (pipeline/use_cases/ownership_history/README.md): net rent per m² 2022 per group, a bar per group in the
-// order of the payload (highest rent first), the value at the end of each bar, a dashed line at the rent of all.
-test("chart 2: net rent per m² by owner group", async ({ mapPage: page, check }) => {
-  await openTrend(page);
-  const c = await page.evaluate(() => {
-    const h = APP.data.history, f = APP.format, svg = document.querySelector("svg.rents");
-    const euro = (x) => APP.attachUnit(f(x, 2), "€");
-    const num = (e, a) => parseFloat(e.getAttribute(a));
-    const rows = h.rents.rows.map((r) => ({ ...r, g: h.groups.find((g) => g.id === r.id) }));
-    const all = svg?.querySelector("g.rents-all[data-tip]");
-    return {
-      heading: svg?.closest("figure").querySelector("h2").textContent, title: APP.keepUnits(h.charts.rents.title),
-      id: svg?.closest("figure").id,
-      bars: svg ? [...svg.querySelectorAll("rect[data-tip]")].map((r) => ({ x: num(r, "x"), w: num(r, "width"), fill: r.getAttribute("fill"), tip: r.dataset.tip })) : [],
-      values: svg ? [...svg.querySelectorAll("text.value")].map((t) => ({ text: t.textContent, x: t.getBBox().x })) : [],
-      want: rows.map((r) => ({ head: `${r.g.title}: im Schnitt ${euro(r.rent)} `, tail: APP.groupNote(r.g, true), color: r.g.color,
-        rent: r.rent, count: f(r.rented, 0), value: euro(r.rent), aria: `${r.g.title} ${euro(r.rent)}` })),
-      allTip: all?.dataset.tip, allLabel: all?.querySelector("text")?.textContent, allWant: `alle ${euro(h.rents.all.rent)}`,
-      line: all && (() => { const l = all.querySelector("line"); return { x: num(l, "x1"), x2: num(l, "x2"), dash: l.getAttribute("stroke-dasharray") }; })(),
-      allRent: h.rents.all.rent, aria: svg?.getAttribute("aria-label"), role: svg?.getAttribute("role"),
-      outside: svg ? [...svg.querySelectorAll("text")].filter((t) => { const b = t.getBBox(); return b.x < 0 || b.x + b.width > 760; })
-        .map((t) => t.textContent) : [],
-    };
-  });
-  check(c.outside.length === 0, "every text of chart 2 inside the drawing: " + JSON.stringify(c.outside));
-  check(c.heading === c.title && c.id === "trend-mieten-nach-eigentum", "chart 2 is the rents, with its title and link: " + JSON.stringify([c.heading, c.id]));
-  check(c.bars.length === 7 && c.want.length === 7, "seven bars: " + c.bars.length);
-  c.bars.forEach((b, k) => {
-    const w = c.want[k];
-    check(w && b.fill === w.color, `bar ${k}: in the colour of its group: ${b.fill}`);
-    check(w && b.tip.startsWith(w.head) && b.tip.includes(`(${w.count} Mietwohnungen, 2022).`) && b.tip.endsWith(w.tail),
-      `bar ${k}: tooltip ${b.tip}`);
-    if (k + 1 < c.bars.length) check(b.w >= c.bars[k + 1].w, `bar ${k} is at least as wide as the next: ${b.w} ${c.bars[k + 1].w}`);
-    // one scale for all bars: the width is the rent times the same factor
-    check(w && Math.abs(b.w / w.rent - c.bars[0].w / c.want[0].rent) < 0.01 && b.x === c.bars[0].x, `bar ${k}: one scale from one start`);
-  });
-  // the scale runs to the next even number above the largest rent (12,75 → 14 €), so the largest bar leaves room
-  const scale = c.bars.length ? c.bars[0].w / c.want[0].rent : NaN, max = 2 * Math.floor(c.want[0].rent / 2) + 2;
-  check(c.values.length === 7 && c.values.every((v, k) => v.text === c.want[k].value && v.x >= c.bars[k].x + c.bars[k].w),
-    "a value at the end of each bar: " + JSON.stringify(c.values));
-  check(c.allTip === "Alle Mietwohnungen: im Schnitt 10,58 € pro m².", "the line of all rents has its tooltip: " + c.allTip);
-  check(c.allLabel === c.allWant && c.line && c.line.x === c.line.x2 && c.line.dash
-    && Math.abs(c.line.x - c.bars[0].x - c.allRent * scale) < 0.5, "a dashed line at the rent of all, labelled at its top: " + JSON.stringify([c.allLabel, c.line]));
-  check(max === 14 && c.line && c.bars[0].x + max * scale <= 760, "scale 0 to 14 € fits into the drawing");
-  check(c.role === "img" && c.aria?.startsWith("Nettokaltmiete pro m² 2022: ") && c.want.every((w) => c.aria.includes(w.aria)),
-    "the aria label names all seven rents: " + c.aria);
-});
-
-// docs/design.md, Phone and tablet: at 390 px the names stand above their bars; names, values and the label of the
-// line stay inside the chart and keep apart
-test("chart 2, narrow: labels inside the chart and apart", async ({ mapPage: page, check, saveScreenshot }) => {
-  await openTrend(page);
-  await page.setViewportSize({ width: 390, height: 844 });
-  check(await historyDrawnAt(page, 0), "narrow: drawn at its width");
-  const r = await page.evaluate(() => {
-    const svg = document.querySelector("svg.rents"), vb = svg.viewBox.baseVal;
-    const texts = [...svg.querySelectorAll("text.row-label, text.value, g.rents-all text")];
-    const boxes = texts.map((t) => { const b = t.getBBox(); return { text: t.textContent, x: b.x, y: b.y, w: b.width, h: b.height }; });
-    // the lines of a name stand 17 px apart in boxes of 18 px (as in the arrows), so 1 px of height is no overlap
-    const out = [];
-    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-      const a = boxes[i], c = boxes[j];
-      if (a.y + 1.5 < c.y + c.h && c.y + 1.5 < a.y + a.h && a.x < c.x + c.w && c.x < a.x + a.w) out.push(a.text + " / " + c.text);
-    }
-    const bars = [...svg.querySelectorAll("rect[data-tip]")].map((b) => b.getBBox());
-    return { width: vb.width, n: boxes.length, out, outside: boxes.filter((b) => b.x < 0 || b.x + b.w > vb.width || b.y < 0 || b.y + b.h > vb.height),
-      names: svg.querySelectorAll("text.row-label").length, values: svg.querySelectorAll("text.value").length,
-      bars: bars.length, barsInside: bars.every((b) => b.x >= 0 && b.x + b.width <= vb.width) };
-  });
-  check(r.width < 400 && r.names === 10 && r.values === 7 && r.bars === 7 && r.barsInside, "narrow: 10 name lines, 7 values, 7 bars: " + JSON.stringify(r));
-  check(r.outside.length === 0, "narrow: every label inside the chart: " + JSON.stringify(r.outside));
-  check(r.out.length === 0, "narrow: no two labels overlap: " + JSON.stringify(r.out));
-  await saveScreenshot("history_rents_narrow", { element: page.locator("#trend-mieten-nach-eigentum") });
 });
 
 test("labels in bars and at the arrows: contrast, room, no overlap", async ({ mapPage: page, check }) => {
