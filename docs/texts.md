@@ -324,7 +324,8 @@ The code and the tests are the truth. Where a rule is pinned by a test, the test
 - A lead is one or two short sentences. It adds what the heading does not say.
 - Every statement of a heading or a lead is backed by a check of the build.
 - No intro line. One source line stands once below the charts (`HISTORY_SOURCE`).
-- The rents by owner group stand in the view Miete, but keep the texts and rules of this section.
+- The rents by owner group stand in the view Miete, but keep the texts and rules of this section. Their source line
+  is their own (`RENTS_SOURCE`): it names the Zensus 2022 and „Mietwohnungen“.
 - The view says „Häuser“. Only the source line says „Gebäude mit Wohnraum“.
 - Descriptions and examples of the groups stand only in the tooltips.
 - An example names only a firm that a stored source places in its Zensus class. Tooltips print no numbers of examples.

@@ -7,7 +7,8 @@ import math
 import pandas as pd
 
 from pipeline.use_cases.ownership_history.catalog import (BAR_ORDER, CHARTS, COMPANY_TITLE, GROUP_TEXTS,
-                                                          HISTORY_SOURCE, SECTORS, SECTOR_GROUPS, SIZE_LABELS)
+                                                          HISTORY_SOURCE, RENTS_SOURCE, SECTORS, SECTOR_GROUPS,
+                                                          SIZE_LABELS)
 from pipeline.shared.core.colours import contrast, line_on, text_on
 from pipeline.shared.core.indicator import fill
 from pipeline.shared.core.texts import Texts
@@ -166,4 +167,4 @@ def history_data(groups: pd.DataFrame, sizes: pd.DataFrame, decades: pd.DataFram
             "rents": {"all": {"rent": float(r.loc["all", "rent"]), "rented": int(r.loc["all", "rented"])},
                       "rows": [{"id": k, "rent": float(v["rent"]), "rented": int(v["rented"])}
                                for k, v in rows.iterrows()]},
-            "source": HISTORY_SOURCE[lang], "charts": charts | {"sizes": sizes_chart}}
+            "source": HISTORY_SOURCE[lang], "rents_source": RENTS_SOURCE[lang], "charts": charts | {"sizes": sizes_chart}}

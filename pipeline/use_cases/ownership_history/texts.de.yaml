@@ -64,6 +64,8 @@ sources:
 # The one source line below the charts; the licence as dl-de/by-2-0 asks; the tables are named in the data flow
 # (docs/architecture.md, Data flow)
 history_source: "Zensus 2011 und 2022, Gebäude mit Wohnraum · Statistische Ämter des Bundes und der Länder, dl-de/by-2-0"
+# The source line of the rents by owner group (chart „rents“), which stand in the view Miete: Zensus 2022 only
+rents_source: "Zensus 2022, Mietwohnungen · Statistische Ämter des Bundes und der Länder, dl-de/by-2-0"
 
 # Phrases of the headings, lead lines and tooltips that checks.py guards. Each stands once, here; the texts of charts
 # and groups take them by reference. A translation keeps each phrase inside its text.

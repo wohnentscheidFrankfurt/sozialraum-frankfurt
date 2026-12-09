@@ -532,8 +532,9 @@ lead, its drawings and one source line.
 
 - The rents by owner group come first. They are the chart `rents` of the view Trend (data, texts and drawing in
   `ownership_history`, `APP.ownerRentsChart`). They keep the figure of Trend: heading, lead without ⓘ, chart, caveat.
-  Their source line is the one of Trend (`history.source`), with „Quelle:“ in front. They switch to the narrow drawing
-  below `APP.WIDE` (600 px), as in Trend. Why first: the user wanted the cheapest owners to open the view.
+  Their source line is their own (`history.rents_source`, Zensus 2022), with „Quelle:“ in front. They switch to
+  the narrow drawing below `APP.WIDE` (600 px), as in Trend. Why first: the user wanted the cheapest owners to open
+  the view.
 - The wage example and the bars close their lead with a ⓘ. Their source line names its sources itself, as in the
   block of rents.
 

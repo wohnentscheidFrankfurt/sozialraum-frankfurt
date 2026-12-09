@@ -72,6 +72,8 @@ OTHER_EXAMPLES_SOURCE: dict[str, Source] = per_language(lambda t: Source(**t.tre
 SOURCES: dict[str, list[Source]] = per_language(lambda t: [ZENSUS_DATABASE[t.lang], OTHER_EXAMPLES_SOURCE[t.lang]], T)
 # the one source line below the charts (docs/architecture.md, Data flow)
 HISTORY_SOURCE: dict[str, str] = per_language(lambda t: t["history_source"], T)
+# the source line of the rents by owner group, which stand in the view Miete with a source line of their own
+RENTS_SOURCE: dict[str, str] = per_language(lambda t: t["rents_source"], T)
 # Phrases of the headings, lead lines and tooltips that check_history_headings and check_condo_rented guard
 PHRASES: dict[str, dict[str, str]] = per_language(lambda t: t.tree("phrases"), T)
 # „link“ names the question of a chart in the fragment of a direct link (docs/design.md, Direct links); once

@@ -97,7 +97,7 @@ test("rents by owner group: net rent per m² by owner group", async ({ mapPage: 
       heading: svg?.closest("figure").querySelector("h2").textContent, title: APP.keepUnits(h.charts.rents.title), lead,
       leadWant: APP.keepUnits(h.charts.rents.lead), caveat: svg?.closest("figure").querySelector(".caveat")?.textContent,
       caveatWant: APP.keepUnits(h.charts.rents.caveat), sources: svg ? [...svg.closest("figure").querySelectorAll("p.source")].map((p) => p.textContent) : [],
-      sourceWant: APP.t("chart.source", { source: h.source }),
+      sourceWant: APP.t("chart.source", { source: h.rents_source }),
       id: svg?.closest("figure").id,
       bars: svg ? [...svg.querySelectorAll("rect[data-tip]")].map((r) => ({ x: num(r, "x"), w: num(r, "width"), fill: r.getAttribute("fill"), tip: r.dataset.tip })) : [],
       values: svg ? [...svg.querySelectorAll("text.value")].map((t) => ({ text: t.textContent, x: t.getBBox().x })) : [],
@@ -114,7 +114,7 @@ test("rents by owner group: net rent per m² by owner group", async ({ mapPage: 
   check(c.heading === c.title && c.id === "miete-mieten-nach-eigentum", "the rents, with their title and link: " + JSON.stringify([c.heading, c.id]));
   // lead, caveat and source as in the view Trend; the lead keeps a number and its € together („7 bis 8 €“)
   check(c.lead === c.leadWant && /\d\u00a0€/.test(c.lead) && c.caveat === c.caveatWant, "lead and caveat from the payload: " + JSON.stringify([c.lead, c.caveat]));
-  check(c.sources.length === 1 && c.sources[0] === c.sourceWant, "one source line, the source of the view Trend: " + JSON.stringify(c.sources));
+  check(c.sources.length === 1 && c.sources[0] === c.sourceWant, "one source line, the Zensus 2022 of rented dwellings: " + JSON.stringify(c.sources));
   check(c.bars.length === 7 && c.want.length === 7, "seven bars: " + c.bars.length);
   c.bars.forEach((b, k) => {
     const w = c.want[k];

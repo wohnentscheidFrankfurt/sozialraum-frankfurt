@@ -9,8 +9,9 @@ from pipeline.use_cases.ownership_shares.catalog import EXAMPLES as COMPANY_EXAM
 from pipeline.shared.zensus.model import SIZES
 
 # the German texts of the view; the tests take each text from its constant
-CHARTS, GROUP_TEXTS, HISTORY_SOURCE, SECTORS, SIZE_LABELS = (
-    getattr(catalog, name)["de"] for name in ("CHARTS", "GROUP_TEXTS", "HISTORY_SOURCE", "SECTORS", "SIZE_LABELS"))
+CHARTS, GROUP_TEXTS, HISTORY_SOURCE, RENTS_SOURCE, SECTORS, SIZE_LABELS = (
+    getattr(catalog, name)["de"] for name in ("CHARTS", "GROUP_TEXTS", "HISTORY_SOURCE", "RENTS_SOURCE", "SECTORS",
+                                              "SIZE_LABELS"))
 TEXTS = catalog.T["de"]
 
 # greys for „Privat“, reds for „Gemeinschaft“ (RLS city profile)
@@ -117,6 +118,14 @@ def test_housing_company_examples_name_sahle_wohnen_with_two_sources():
 
 def test_one_source_line_with_the_licence_below_the_charts():
     assert "dl-de/by-2-0" in HISTORY_SOURCE and all("source" not in c for c in CHARTS.values())
+
+
+def test_the_rents_have_their_own_source_line():
+    # the rents stand in the view Miete; their data are the Zensus 2022 only, of rented dwellings (README, Formula 5)
+    for lang in ("de", "en"):
+        line = catalog.RENTS_SOURCE[lang]
+        assert "Zensus 2022" in line and "2011" not in line and "dl-de/by-2-0" in line
+        assert line != catalog.HISTORY_SOURCE[lang]
 
 
 def test_texts_of_person_and_condo_name_owners_as_persons():

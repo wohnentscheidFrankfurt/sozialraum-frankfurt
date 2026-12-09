@@ -469,7 +469,8 @@ def _strings(value):
 
 def _view_texts():
     trend = {name: getattr(ownership_history_catalog, name)["de"]
-             for name in ("GROUP_TEXTS", "SECTORS", "CHARTS", "SIZE_LABELS", "SOURCES", "HISTORY_SOURCE")}
+             for name in ("GROUP_TEXTS", "SECTORS", "CHARTS", "SIZE_LABELS", "SOURCES", "HISTORY_SOURCE",
+                                                                "RENTS_SOURCE")}
     yield from (("Trend", name, text) for name, v in trend.items() for text in _strings(v))
 
 

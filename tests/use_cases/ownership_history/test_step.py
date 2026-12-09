@@ -20,7 +20,7 @@ def test_history_step_writes_three_datasets(tmp_path, run_step):
     s = store.read(OWNERSHIP_BY_SIZE).set_index(["group", "year", "size"])
     assert len(s) == 90 and s.loc[("company", 2022, "13_plus"), "dwellings"] == 40934
     assert set(store.read(OWNERSHIP_HISTORY_VIEW)) == {"groups", "company", "bar_order", "sectors", "sizes", "decades",
-                                                          "rents", "source", "charts"}
+                                                          "rents", "source", "rents_source", "charts"}
     checks = store.read(OWNERSHIP_HISTORY_CHECKS)
     assert checks and [r["text"] for r in checks if r["status"] != "OK"] == []
     assert RENT_BY_OWNER in STEP.makes

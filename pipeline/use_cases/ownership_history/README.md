@@ -6,7 +6,8 @@ rent per m² 2022 per owner group, company houses by decade of construction, cha
 dwellings of private companies by size of the house. The view „Trend“ shows four of them. Chart 2, the rents, stands
 first in the view „Miete“ (`docs/design.md`, View Miete); its data and texts stay here. Charts 1, 2 and 4 show seven
 groups: the two company classes of the Zensus stay apart. One source line (`HISTORY_SOURCE`) stands once below the
-charts of Trend and once under the rents; it travels as `history.source`. Every tooltip of a group describes it; the
+charts of Trend; it travels as `history.source`. The rents have their own line (`RENTS_SOURCE`, Zensus 2022, rented
+dwellings), as `history.rents_source`. Every tooltip of a group describes it; the
 tooltips of 2022 and of chart 4 also name examples.
 
 ## Formula

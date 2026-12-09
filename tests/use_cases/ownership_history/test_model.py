@@ -8,9 +8,9 @@ from pipeline.use_cases.ownership_history.model import (HISTORY_GROUPS, LARGE, b
 from pipeline.shared.zensus.model import SIZES
 
 # the German texts of the view; the tests take each text from its constant
-CHARTS, COMPANY_TITLE, GROUP_TEXTS, HISTORY_SOURCE, SECTORS, SIZE_LABELS = (
-    getattr(catalog, name)["de"] for name in ("CHARTS", "COMPANY_TITLE", "GROUP_TEXTS", "HISTORY_SOURCE", "SECTORS",
-                                              "SIZE_LABELS"))
+CHARTS, COMPANY_TITLE, GROUP_TEXTS, HISTORY_SOURCE, RENTS_SOURCE, SECTORS, SIZE_LABELS = (
+    getattr(catalog, name)["de"] for name in ("CHARTS", "COMPANY_TITLE", "GROUP_TEXTS", "HISTORY_SOURCE", "RENTS_SOURCE",
+                                              "SECTORS", "SIZE_LABELS"))
 TEXTS = catalog.T["de"]
 
 DWELLINGS = {
@@ -172,7 +172,7 @@ def test_history_data_for_the_view():
                            + [{"decade": "A", "key": "before_1919", "label": "?", "first_year": 0, "year": y,
                                "buildings": n} for y, n in ((2011, 510), (2022, 778))])
     h = history_data(groups, sizes, decades, RENTS, TEXTS)
-    assert "intro" not in h and h["source"] == HISTORY_SOURCE
+    assert "intro" not in h and h["source"] == HISTORY_SOURCE and h["rents_source"] == RENTS_SOURCE
     assert [g["id"] for g in h["groups"]] == ["person", "condo", "public", "housing_company", "other_company", "coop",
                                               "nonprofit"]
     texts = {k: GROUP_TEXTS["other_company"][k] for k in ("title", "lines", "about", "example")}

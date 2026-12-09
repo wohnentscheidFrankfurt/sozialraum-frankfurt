@@ -143,7 +143,7 @@ APP.burdenSource = function (text) {
 };
 
 // The figures are built once; APP.layoutRentBurden draws the drawings into them. The rents by owner group: heading,
-// lead, chart, caveat and the source line of the view Trend, as they stood there. The wage figure: the switch, the line
+// lead, chart and caveat as they stood in the view Trend, then their own source line (h.rents_source). The wage figure: the switch, the line
 // that explains the drawing, the wage bars, the source line.
 APP.drawRentBurden = function () {
   const { wage, low_income: low } = APP.data.rent_burden, h = APP.data.history, view = document.getElementById("view-rent-burden");
@@ -151,7 +151,7 @@ APP.drawRentBurden = function () {
   inner.className = "history";
   APP.wageContract = APP.wageContract || wage.contracts[0].id;
   APP.ownerRentsBody = document.createElement("div");
-  const rents = APP.chartFigure({ ...h.charts.rents, source: h.source }, APP.ownerRentsBody, "rent_burden");
+  const rents = APP.chartFigure({ ...h.charts.rents, source: h.rents_source }, APP.ownerRentsBody, "rent_burden");
   APP.wageBody = document.createElement("div");
   APP.burdenBody = document.createElement("div");
   const explain = document.createElement("p");
